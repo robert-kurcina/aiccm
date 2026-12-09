@@ -1,39 +1,289 @@
 {
   "items": [
     {
-      "id": "lamp",
-      "type": "tool",
-      "narrative": {
-        "description": "A brass lantern with a reservoir for oil. Its flame pushes back the cave's hunger—but not forever.",
-        "low_battery": "The flame gutters, casting frantic shadows. Oil runs dangerously low.",
-        "depleted": "Darkness swallows the flame. The lantern is now dead weight—a monument to your miscalculation."
-      },
-      "states": {
-        "has_oil": {"default": true, "drains_per_move": 1},
-        "is_lit": {"default": false, "toggle_verb": "light/unlight"}
-      }
+      "id": 1,
+      "name": "keys",
+      "initial_location": 3,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "THERE ARE SOME KEYS ON THE GROUND HERE.",
+      "description_on": "THERE ARE SOME KEYS ON THE GROUND HERE.",
+      "aliases": [
+        "keys",
+        "key"
+      ]
     },
     {
-      "id": "crystal_egg",
-      "type": "treasure",
-      "point_value": 25,
-      "narrative": {
-        "in_inventory": "The egg pulses faintly against your chest—a captured heartbeat from the mountain's core.",
-        "deposited": "Light bleeds from the egg as it touches stone. It has returned home."
-      }
+      "id": 2,
+      "name": "lamp",
+      "initial_location": 3,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "THERE IS A SHINY BRASS LAMP NEARBY.",
+      "description_on": "THERE IS A SHINY BRASS LAMP NEARBY.",
+      "aliases": [
+        "lamp",
+        "headl"
+      ]
     },
     {
-      "id": "jeweled_scepter",
-      "type": "treasure",
-      "point_value": 30,
-      "narrative": {
-        "in_inventory": "Cold jewels press against your palm. Kings have killed for less.",
-        "deposited": "The scepter rests among its kin. Power returns to the earth."
-      }
+      "id": 3,
+      "name": "grate",
+      "initial_location": 8,
+      "fixed": true,
+      "kind": "object",
+      "description_off": "THE GRATE IS LOCKED",
+      "description_on": "THE GRATE IS OPEN.",
+      "aliases": [
+        "grate"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "cage",
+      "initial_location": 10,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "THERE IS A SMALL WICKER CAGE DISCARDED NEARBY.",
+      "description_on": "THERE IS A SMALL WICKER CAGE DISCARDED NEARBY.",
+      "aliases": [
+        "cage"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "rod",
+      "initial_location": 11,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "A THREE FOOT BLACK ROD WITH A RUSTY STAR ON AN END LIES NEARBY",
+      "description_on": "A THREE FOOT BLACK ROD WITH A RUSTY STAR ON AN END LIES NEARBY",
+      "aliases": [
+        "rod"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "steps_down",
+      "initial_location": 14,
+      "fixed": true,
+      "kind": "object",
+      "description_off": "ROUGH STONE STEPS LEAD DOWN THE PIT.",
+      "description_on": "ROUGH STONE STEPS LEAD DOWN THE PIT.",
+      "aliases": [
+        "steps"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "bird",
+      "initial_location": 13,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "A CHEERFUL LITTLE BIRD IS SITTING HERE SINGING.",
+      "description_on": "THERE IS A LITTLE BIRD IN THE CAGE.",
+      "aliases": [
+        "bird"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "grate_below",
+      "initial_location": 9,
+      "fixed": true,
+      "kind": "object",
+      "description_off": "THE GRATE IS LOCKED",
+      "description_on": "THE GRATE IS OPEN.",
+      "aliases": []
+    },
+    {
+      "id": 9,
+      "name": "steps_up",
+      "initial_location": 15,
+      "fixed": true,
+      "kind": "object",
+      "description_off": "ROUGH STONE STEPS LEAD UP THE DOME.",
+      "description_on": "ROUGH STONE STEPS LEAD UP THE DOME.",
+      "aliases": []
+    },
+    {
+      "id": 10,
+      "name": "gold",
+      "initial_location": 18,
+      "fixed": false,
+      "kind": "treasure",
+      "description_off": "THERE IS A LARGE SPARKLING NUGGET OF GOLD HERE!",
+      "description_on": "THERE IS A LARGE SPARKLING NUGGET OF GOLD HERE!",
+      "aliases": [
+        "nugge",
+        "gold"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "snake",
+      "initial_location": 19,
+      "fixed": true,
+      "kind": "object",
+      "description_off": "A HUGE GREEN FIERCE SNAKE BARS THE WAY!",
+      "description_on": null,
+      "aliases": [
+        "snake"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "fissure",
+      "initial_location": 17,
+      "fixed": true,
+      "kind": "object",
+      "description_off": null,
+      "description_on": "A CRYSTAL BRIDGE NOW SPANS THE FISSURE.",
+      "aliases": [
+        "fissu"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "diamonds",
+      "initial_location": 27,
+      "fixed": false,
+      "kind": "treasure",
+      "description_off": "THERE ARE DIAMONDS HERE!",
+      "description_on": "THERE ARE DIAMONDS HERE!",
+      "aliases": [
+        "diamo"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "silver",
+      "initial_location": 28,
+      "fixed": false,
+      "kind": "treasure",
+      "description_off": "THERE ARE BARS OF SILVER HERE!",
+      "description_on": "THERE ARE BARS OF SILVER HERE!",
+      "aliases": [
+        "silve",
+        "bars"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "jewelry",
+      "initial_location": 29,
+      "fixed": false,
+      "kind": "treasure",
+      "description_off": "THERE IS PRECIOUS JEWELRY HERE!",
+      "description_on": "THERE IS PRECIOUS JEWELRY HERE!",
+      "aliases": [
+        "jewel"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "coins",
+      "initial_location": 30,
+      "fixed": false,
+      "kind": "treasure",
+      "description_off": "THERE ARE MANY COINS HERE!",
+      "description_on": "THERE ARE MANY COINS HERE!",
+      "aliases": [
+        "coins"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "dwarf",
+      "initial_location": 0,
+      "fixed": false,
+      "kind": "parser_only",
+      "description_off": null,
+      "description_on": null,
+      "aliases": [
+        "dwarv",
+        "dwarf"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "knife",
+      "initial_location": 0,
+      "fixed": false,
+      "kind": "parser_only",
+      "description_off": null,
+      "description_on": null,
+      "aliases": [
+        "knife",
+        "knive",
+        "rock",
+        "weapo",
+        "bould"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "food",
+      "initial_location": 3,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "THERE IS FOOD HERE.",
+      "description_on": null,
+      "aliases": [
+        "food",
+        "ratio"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "water",
+      "initial_location": 3,
+      "fixed": false,
+      "kind": "object",
+      "description_off": "THERE IS A BOTTLE OF WATER HERE.",
+      "description_on": "THERE IS AN EMPTY BOTTLE HERE.",
+      "aliases": [
+        "water",
+        "bottl"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "axe",
+      "initial_location": 0,
+      "fixed": false,
+      "kind": "dynamic",
+      "description_off": "THERE IS A LITTLE AXE HERE",
+      "description_on": "THERE IS A LITTLE AXE HERE",
+      "aliases": [
+        "axe"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "knife_alt",
+      "initial_location": 0,
+      "fixed": false,
+      "kind": "parser_only",
+      "description_off": null,
+      "description_on": null,
+      "aliases": [
+        "knife"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "chest",
+      "initial_location": 0,
+      "fixed": false,
+      "kind": "parser_only",
+      "description_off": null,
+      "description_on": null,
+      "aliases": [
+        "chest",
+        "box",
+        "treas"
+      ]
     }
-  ],
-  "treasure_set": {
-    "required_count": 15,
-    "completion_message": "All fifteen treasures rest in the chamber. The mountain releases its hold on you. Type DEPOSIT TREASURES to claim your 350 points and exit."
-  }
+  ]
 }
