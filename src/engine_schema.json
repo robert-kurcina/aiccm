@@ -1,45 +1,303 @@
 {
-  "engine_version": "1.0",
-  "execution_model": "LLM_STATE_MACHINE",
-  "core_concepts": {
-    "node": "A location with narrative descriptions and available edges",
-    "edge": "A player decision/action that transitions between nodes or modifies state",
-    "state": "Persistent game data tracked across turns (inventory, world flags, etc.)",
-    "narrative_layer": "Context-aware text templates selected based on state conditions"
-  },
-  "llm_execution_rules": {
-    "step_1_parse_input": "Normalize player input to lowercase tokens. Match against edge.verb_groups.",
-    "step_2_validate_preconditions": "Check all edge.preconditions against current state. Reject if any fail.",
-    "step_3_apply_effects": "Execute edge.effects in order (modify state flags, inventory, counters).",
-    "step_4_compose_narrative": "Select narrative templates based on state flags (first_visit, lamp_status, emotional_state).",
-    "step_5_output": "Return composed narrative + available_actions (edges passing preconditions)."
-  },
-  "state_schema": {
-    "current_node": "string (node.id)",
-    "visited_nodes": "array of node IDs",
-    "inventory": "array of item IDs",
-    "world_flags": {
-      "grate_unlocked": "boolean",
-      "dragon_alive": "boolean",
-      "dwarves_active": "integer (0-3)",
-      "lamp_battery": "integer (0-100)",
-      "reservoir_drained": "boolean"
-    },
-    "score": "integer (0-350)",
-    "move_count": "integer"
-  },
-  "narrative_selection_rules": [
-    {
-      "condition": "node.first_visit == true",
-      "template_key": "narrative.arrival.first_visit"
-    },
-    {
-      "condition": "node.first_visit == false AND lamp_battery < 20",
-      "template_key": "narrative.arrival.low_light"
-    },
-    {
-      "condition": "world_flags.dwarves_active > 0",
-      "template_key": "narrative.arrival.danger_present"
+  "version": "2.0",
+  "edition": "Crowther March 31 1977, AICCM bounded modernization",
+  "source": {
+    "repository": "wh0am1-dev/adventure",
+    "files": {
+      "77-03-31_adventure.dat": "7a18aa05abc17b3cc77118af5ab9923087089846",
+      "77-03-31_adventure.f": "b66e219b8a740f60a1cc2b301897d384154f867b"
     }
+  },
+  "state": {
+    "location": "numeric node id",
+    "previous_location": "previous movement origin or null",
+    "placements": "object id -> node id; -1 carried, 0 absent, 300 removed",
+    "properties": "object id -> 0/1",
+    "visits": "node id -> visit count",
+    "moves": "count of resolved motion attempts",
+    "status": [
+      "active",
+      "dead",
+      "completed"
+    ],
+    "dwarf_phase": "source IDWARF counter",
+    "dwarves": "three actor records",
+    "known_words": "revealed magic words only",
+    "rng_state": "external seeded state or null"
+  },
+  "goal": {
+    "type": "aiccm_extension",
+    "required_treasures": [
+      10,
+      13,
+      14,
+      15,
+      16
+    ],
+    "deposit_location": 3,
+    "condition": "all five treasure placements equal 3",
+    "note": "No original score or formal victory in supplied March source. Optional collection objective, not 350-point edition."
+  },
+  "parser": {
+    "word_width": 5,
+    "table_order": "first matching vocabulary token; preserve row order and duplicate aliases",
+    "motion_overrides": {
+      "8": "back",
+      "57": "look",
+      "67": "cave"
+    },
+    "motion_wildcard": 1,
+    "object_action_order": "verb object or object verb; infer only source-defined cases"
+  },
+  "special_travel": {
+    "300": {
+      "kind": "random",
+      "branches": [
+        {
+          "p": 0.5,
+          "to": 6
+        },
+        {
+          "p": 0.5,
+          "to": 5
+        }
+      ]
+    },
+    "301": {
+      "kind": "property",
+      "item": 3,
+      "equals": 1,
+      "yes": 9,
+      "no": 23
+    },
+    "302": {
+      "kind": "property",
+      "item": 3,
+      "equals": 1,
+      "yes": 8,
+      "no": 9
+    },
+    "303": {
+      "kind": "carried",
+      "item": 10,
+      "yes": 20,
+      "no": 15
+    },
+    "304": {
+      "kind": "carried",
+      "item": 10,
+      "yes": 22,
+      "no": 14
+    },
+    "305": {
+      "kind": "source_restart",
+      "reason": "computed GOTO label 31 pauses GAME IS OVER then initializes"
+    },
+    "306": {
+      "kind": "property",
+      "item": 12,
+      "equals": 1,
+      "yes": 27,
+      "no": 31
+    },
+    "307": {
+      "kind": "property",
+      "item": 11,
+      "equals": 1,
+      "yes": 28,
+      "no": 32
+    },
+    "308": {
+      "kind": "property",
+      "item": 11,
+      "equals": 1,
+      "yes": 29,
+      "no": 32
+    },
+    "309": {
+      "kind": "property",
+      "item": 11,
+      "equals": 1,
+      "yes": 30,
+      "no": 32
+    },
+    "310": {
+      "kind": "property",
+      "item": 3,
+      "equals": 1,
+      "yes": 8,
+      "no": 9
+    },
+    "311": {
+      "kind": "random",
+      "branches": [
+        {
+          "p": 0.2,
+          "to": 68
+        },
+        {
+          "p": 0.8,
+          "to": 65,
+          "message": 56
+        }
+      ]
+    },
+    "312": {
+      "kind": "random",
+      "branches": [
+        {
+          "p": 0.1,
+          "to": 39
+        },
+        {
+          "p": 0.1,
+          "to": 70
+        },
+        {
+          "p": 0.8,
+          "to": 65,
+          "message": 56
+        }
+      ]
+    },
+    "313": {
+      "kind": "random",
+      "branches": [
+        {
+          "p": 0.6,
+          "to": 66,
+          "message": 56
+        },
+        {
+          "p": 0.1,
+          "to": 71
+        },
+        {
+          "p": 0.3,
+          "to": 72
+        }
+      ]
+    },
+    "314": {
+      "kind": "random",
+      "branches": [
+        {
+          "p": 0.8,
+          "to": 66,
+          "message": 56
+        },
+        {
+          "p": 0.2,
+          "to": 77
+        }
+      ],
+      "repair": "FORTRAN computed GOTO has no 15th entry; inferred intended orphan label 39, documented modernization"
+    }
+  },
+  "ambient_messages": {
+    "1": "SOMEWHERE NEARBY IS COLOSSAL CAVE, WHERE OTHERS HAVE FOUND FORTUNES IN TREASURE AND GOLD, THOUGH IT IS RUMORED THAT SOME WHO ENTER ARE NEVER SEEN AGAIN. MAGIC IS SAID TO WORK IN THE CAVE.  I WILL BE YOUR EYES AND HANDS. DIRECT ME WITH COMMANDS OF 1 OR 2 WORDS. (ERRORS, SUGGESTIONS, COMPLAINTS TO CROWTHER) (IF STUCK TYPE HELP FOR SOME HINTS)",
+    "2": "A LITTLE DWARF WITH A BIG KNIFE BLOCKS YOUR WAY.",
+    "3": "A LITTLE DWARF JUST WALKED AROUND A CORNER,SAW YOU, THREW A LITTLE AXE AT YOU WHICH MISSED, CURSED, AND RAN AWAY.",
+    "4": "THERE IS A THREATENING LITTLE DWARF IN THE ROOM WITH YOU!",
+    "5": "ONE SHARP NASTY KNIFE IS THROWN AT YOU!",
+    "6": "HE GETS YOU!",
+    "7": "NONE OF THEM HIT YOU!",
+    "8": "A HOLLOW VOICE SAYS 'PLUGH'",
+    "9": "THERE IS NO WAY TO GO THAT DIRECTION.",
+    "10": "I AM UNSURE HOW YOU ARE FACING. USE COMPASS POINTS OR NEARBY OBJECTS.",
+    "11": "I DON'T KNOW IN FROM OUT HERE. USE COMPASS POINTS OR NAME SOMETHING IN THE GENERAL DIRECTION YOU WANT TO GO.",
+    "12": "I DON'T KNOW HOW TO APPLY THAT WORD HERE.",
+    "13": "I DON'T UNDERSTAND THAT!",
+    "14": "I ALWAYS UNDERSTAND COMPASS DIRECTIONS, OR YOU CAN NAME A NEARBY THING TO HEAD THAT WAY.",
+    "15": "SORRY, BUT I AM NOT ALLOWED TO GIVE MORE DETAIL. I WILL REPEAT THE LONG DESCRIPTION OF YOUR LOCATION.",
+    "16": "IT IS NOW PITCH BLACK. IF YOU PROCEED YOU WILL LIKELY FALL INTO A PIT.",
+    "17": "IF YOU PREFER, SIMPLY TYPE W RATHER THAN WEST.",
+    "18": "ARE YOU TRYING TO CATCH THE BIRD?",
+    "19": "THE BIRD IS FRIGHTENED RIGHT NOW AND YOU CANNOT CATCH IT NO MATTER WHAT YOU TRY. PERHAPS YOU MIGHT TRY LATER.",
+    "20": "ARE YOU TRYING TO ATTACK OR AVOID THE SNAKE?",
+    "21": "YOU CAN'T KILL THE SNAKE, OR DRIVE IT AWAY, OR AVOID IT, OR ANYTHING LIKE THAT. THERE IS A WAY TO GET BY, BUT YOU DON'T HAVE THE NECESSARY RESOURCES RIGHT NOW.",
+    "22": "MY WORD FOR HITTING SOMETHING WITH THE ROD IS 'STRIKE'.",
+    "23": "YOU FELL INTO A PIT AND BROKE EVERY BONE IN YOUR BODY!",
+    "24": "YOU ARE ALREADY CARRYING IT!",
+    "25": "YOU CAN'T BE SERIOUS!",
+    "26": "THE BIRD WAS UNAFRAID WHEN YOU ENTERED, BUT AS YOU APPROACH IT BECOMES DISTURBED AND YOU CANNOT CATCH IT.",
+    "27": "YOU CAN CATCH THE BIRD, BUT YOU CANNOT CARRY IT.",
+    "28": "THERE IS NOTHING HERE WITH A LOCK!",
+    "29": "YOU AREN'T CARRYING IT!",
+    "30": "THE LITTLE BIRD ATTACKS THE GREEN SNAKE, AND IN AN ASTOUNDING FLURRY DRIVES THE SNAKE AWAY.",
+    "31": "YOU HAVE NO KEYS!",
+    "32": "IT HAS NO LOCK.",
+    "33": "I DON'T KNOW HOW TO LOCK OR UNLOCK SUCH A THING.",
+    "34": "THE GRATE WAS ALREADY LOCKED.",
+    "35": "THE GRATE IS NOW LOCKED.",
+    "36": "THE GRATE WAS ALREADY UNLOCKED.",
+    "37": "THE GRATE IS NOW UNLOCKED.",
+    "38": "YOU HAVE NO SOURCE OF LIGHT.",
+    "39": "YOUR LAMP IS NOW ON.",
+    "40": "YOUR LAMP IS NOW OFF.",
+    "41": "STRIKE WHAT?",
+    "42": "NOTHING HAPPENS.",
+    "43": "WHERE?",
+    "44": "THERE IS NOTHING HERE TO ATTACK.",
+    "45": "THE LITTLE BIRD IS NOW DEAD. ITS BODY DISAPPEARS.",
+    "46": "ATTACKING THE SNAKE BOTH DOESN'T WORK AND IS VERY DANGEROUS.",
+    "47": "YOU KILLED A LITTLE DWARF.",
+    "48": "YOU ATTACK A LITTLE DWARF, BUT HE DODGES OUT OF THE WAY.",
+    "49": "I HAVE TROUBLE WITH THE WORD 'THROW' BECAUSE YOU CAN THROW A THING OR THROW AT A THING. PLEASE USE DROP OR ATTACK INSTEAD.",
+    "50": "GOOD TRY, BUT THAT IS AN OLD WORN-OUT MAGIC WORD.",
+    "51": "I KNOW OF PLACES, ACTIONS, AND THINGS. MOST OF MY VOCABULARY DESCRIBES PLACES AND IS USED TO MOVE YOU THERE. TO MOVE TRY WORDS LIKE FOREST, BUILDING, DOWNSTREAM, ENTER, EAST, WEST NORTH, SOUTH, UP, OR DOWN.  I KNOW ABOUT A FEW SPECIAL OBJECTS, LIKE A BLACK ROD HIDDEN IN THE CAVE. THESE OBJECTS CAN BE MANIPULATED USING ONE OF THE ACTION WORDS THAT I KNOW. USUALLY YOU WILL NEED TO GIVE BOTH THE OBJECT AND ACTION WORDS (IN EITHER ORDER), BUT SOMETIMES I CAN INFER THE OBJECT FROM THE VERB ALONE. THE OBJECTS HAVE SIDE EFFECTS - FOR INSTANCE, THE ROD SCARES THE BIRD. USUALLY PEOPLE HAVING TROUBLE MOVING JUST NEED TO TRY A FEW MORE WORDS. USUALLY PEOPLE TRYING TO MANIPULATE AN OBJECT ARE ATTEMPTING SOMETHING BEYOND THEIR (OR MY!) CAPABILITIES AND SHOULD TRY A COMPLETELY DIFFERENT TACK. TO SPEED THE GAME YOU CAN SOMETIMES MOVE LONG DISTANCES WITH A SINGLE WORD. FOR EXAMPLE, 'BUILDING' USUALLY GETS YOU TO THE BUILDING FROM ANYWHERE ABOVE GROUND EXCEPT WHEN LOST IN THE FOREST. ALSO, NOTE THAT CAVE PASSAGES TURN A LOT, AND THAT LEAVING A ROOM TO THE NORTH DOES NOT GUARANTEE ENTERING THE NEXT FROM THE SOUTH. GOOD LUCK!",
+    "52": "IT MISSES!",
+    "53": "IT GETS YOU!",
+    "54": "OK",
+    "55": "YOU CAN'T UNLOCK THE KEYS.",
+    "56": "YOU HAVE CRAWLED AROUND IN SOME LITTLE HOLES AND WOUND UP BACK IN THE MAIN PASSAGE.",
+    "57": "I DON'T KNOW WHERE THE CAVE IS, BUT HEREABOUTS NO STREAM CAN RUN ON THE SURFACE FOR LONG. I WOULD TRY THE STREAM.",
+    "58": "I NEED MORE DETAILED INSTRUCTIONS TO DO THAT.",
+    "59": "I CAN ONLY TELL YOU WHAT YOU SEE AS YOU MOVE ABOUT AND MANIPULATE THINGS. I CANNOT TELL YOU WHERE REMOTE THINGS ARE.",
+    "60": "I DON'T KNOW THAT WORD.",
+    "61": "WHAT?",
+    "62": "ARE YOU TRYING TO GET INTO THE CAVE?",
+    "63": "THE GRATE IS VERY SOLID AND HAS A HARDENED STEEL LOCK. YOU CANNOT ENTER WITHOUT A KEY, AND THERE ARE NO KEYS NEARBY. I WOULD RECOMMEND LOOKING ELSEWHERE FOR THE KEYS.",
+    "64": "THE TREES OF THE FOREST ARE LARGE HARDWOOD OAK AND MAPLE, WITH AN OCCASIONAL GROVE OF PINE OR SPRUCE. THERE IS QUITE A BIT OF UNDERGROWTH, LARGELY BIRCH AND ASH SAPLINGS PLUS NONDESCRITPT BUSHES OF VARIOUS SORTS. THIS TIME OF YEAR VISIBILITY IS QUITE RESTRICTED BY ALL THE LEAVES, BUT TRAVEL IS QUITE EASY IF YOU DETOUR AROUND THE SPRUCE AND BERRY BUSHES.",
+    "65": "WELCOME TO ADVENTURE!!  WOULD YOU LIKE INSTRUCTIONS?",
+    "66": "DIGGING WITHOUT A SHOVEL IS QUITE IMPRACTICAL: EVEN WITH A SHOVEL PROGRESS IS UNLIKELY.",
+    "67": "BLASTING REQUIRES DYNAMITE.",
+    "68": "I'M AS CONFUSED AS YOU ARE.",
+    "69": "MIST IS A WHITE VAPOR, USUALLY WATER, SEEN FROM TIME TO TIME IN CAVERNS. IT CAN BE FOUND ANYWHERE BUT IS FREQUENTLY A SIGN OF A DEEP PIT LEADING DOWN TO WATER.",
+    "70": "YOUR FEET ARE NOW WET.",
+    "71": "THERE IS NOTHING HERE TO EAT.",
+    "72": "EATEN!",
+    "73": "THERE IS NO DRINKABLE WATER HERE.",
+    "74": "THE BOTTLE OF WATER IS NOW EMPTY.",
+    "75": "RUBBING THE ELECTRIC LAMP IS NOT PARTICULARLY REWARDING. ANYWAY, NOTHING EXCITING HAPPENS.",
+    "76": "PECULIAR.  NOTHING UNEXPECTED HAPPENS.",
+    "77": "YOUR BOTTLE IS EMPTY AND THE GROUND IS WET.",
+    "78": "YOU CAN'T POUR THAT.",
+    "79": "WATCH IT!",
+    "80": "WHICH WAY?"
+  },
+  "dwarf_route": [
+    36,
+    28,
+    19,
+    30,
+    62,
+    60,
+    41,
+    27,
+    17,
+    15,
+    19,
+    28,
+    36,
+    300,
+    300
+  ],
+  "adaptations": [
+    "Terminal death replaces historical PAUSE/reset behavior and undefined location 26.",
+    "Resolve 314 using intended orphan label 39; source discrepancy explicit.",
+    "Use readable full text descriptions and numeric IDs; no canonical 350-point score or battery.",
+    "Optional completion when all five treasure placements equal 3; source has no such termination.",
+    "No automatic disclosure of all map edges or magic words."
   ]
 }
