@@ -1,118 +1,716 @@
 {
   "nodes": [
     {
-      "id": "well_house",
-      "canonical_name": "Well House",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "Sunlight dapples through pine boughs as you stand before a weathered wooden well house. The door hangs slightly ajar, revealing darkness within. To the north, a gravel path winds into deeper woods. The air carries the scent of damp earth and distant water.",
-          "return_visit": "You return to the well house—the threshold between sunlit safety and subterranean mystery. Its door still hangs open, an invitation or warning depending on your dwindling lamp oil.",
-          "low_light": "Shadows lengthen around the well house as daylight fades. Every rustle in the pines sounds deliberate. You should not linger here after dark."
-        },
-        "sensory": {
-          "ambient": "Birdsong filters through canopy; breeze stirs pine needles",
-          "tactile": "Cool mountain air raises goosebumps on your arms"
-        }
-      },
-      "available_edges": ["go_north", "enter_well_house"]
+      "id": 1,
+      "name": "End of Road",
+      "long_description": "YOU ARE STANDING AT THE END OF A ROAD BEFORE A SMALL BRICK BUILDING . AROUND YOU IS A FOREST. A SMALL STREAM FLOWS OUT OF THE BUILDING AND DOWN A GULLY.",
+      "short_description": "YOU'RE AT END OF ROAD AGAIN.",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "hill_in_road",
-      "canonical_name": "Hill in Road",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "The path climbs steeply. At the crest, you pause—breath catching—not at the view ahead, but at what lies below: a fissure in the earth, barely visible through ferns. A FOR SALE sign stands crookedly nearby, its message faded by rain and time.",
-          "return_visit": "You crest the familiar hill. The fissure yawns below, its darkness seeming deeper now that you know what waits within."
-        },
-        "sensory": {
-          "ambient": "Wind whistles faintly through rock crevices",
-          "visual": "Distant mountains frame the valley in shades of violet"
-        }
-      },
-      "available_edges": ["go_north", "go_south", "enter_fissure"]
+      "id": 2,
+      "name": "Hill in Road",
+      "long_description": "YOU HAVE WALKED UP A HILL, STILL IN THE FOREST THE ROAD NOW SLOPES BACK DOWN THE OTHER SIDE OF THE HILL. THERE IS A BUILDING IN THE DISTANCE.",
+      "short_description": "YOU'RE AT HILL IN ROAD.",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "inside_building",
-      "canonical_name": "Inside Building",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "Dust motes dance in a single sunbeam piercing the roof. This ranger's outpost holds little: a wooden table, a rusty stove, and on the table—a brass lantern, cold to the touch. Its weight feels significant—not just metal, but possibility.",
-          "return_visit": "The dusty interior feels smaller on return. The lantern's absence leaves a void on the table—a silent accusation to retrieve it."
-        },
-        "sensory": {
-          "ambient": "Silence broken only by scuttling of unseen insects",
-          "tactile": "Dry rot crumbles under fingertips on doorframe"
-        }
-      },
-      "available_edges": ["take_lamp", "go_outside"]
+      "id": 3,
+      "name": "Well House Interior",
+      "long_description": "YOU ARE INSIDE A BUILDING, A WELL HOUSE FOR A LARGE SPRING.",
+      "short_description": "YOU'RE INSIDE BUILDING.",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "debris_room",
-      "canonical_name": "Debris Room",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "Stone groans around you. This chamber wasn't carved—it was *broken* into existence. Rubble slopes toward a dark opening where air moves with purpose. Something waits there. Not malice. Attention.",
-          "danger_present": "As you enter the debris room, a dwarf materializes from shadow! He throws a knife that misses you by inches. His eyes burn with ancient malice."
-        },
-        "sensory": {
-          "ambient": "Dripping water echoes with unnatural regularity",
-          "olfactory": "Smell of wet stone and something metallic—blood or ore?"
-        }
-      },
-      "available_edges": ["go_east", "go_west", "go_up"]
+      "id": 4,
+      "name": "Valley",
+      "long_description": "YOU ARE IN A VALLEY IN THE FOREST BESIDE A STREAM TUMBLING ALONG A ROCKY BED.",
+      "short_description": "YOU'RE IN VALLEY",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "bird_chamber",
-      "canonical_name": "Bird Chamber",
-      "score_value": 25,
-      "treasure": "crystal_egg",
-      "narrative": {
-        "arrival": {
-          "first_visit": "A cavern vast enough to swallow cathedrals. In its center, perched on a natural stone plinth, rests a crystalline egg the size of your fist—translucent, pulsing with captured light. A small bird watches you from a ledge, head cocked as if weighing your intentions.",
-          "treasure_taken": "The bird's song has fallen silent since you took the egg. The chamber feels emptier, the light dimmer—as if you've stolen more than treasure."
-        },
-        "sensory": {
-          "auditory": "A bird's crystalline song echoes with impossible clarity",
-          "visual": "Bioluminescent fungi trace constellations on the ceiling"
-        }
-      },
-      "available_edges": ["take_egg", "go_west"]
+      "id": 5,
+      "name": "Forest",
+      "long_description": "YOU ARE IN OPEN FOREST, WITH A DEEP VALLEY TO ONE SIDE.",
+      "short_description": "YOU'RE IN FOREST",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "y2",
-      "canonical_name": "Y2",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "A tall stone chamber shaped like the letter Y. Two passages branch left and right. On the wall, someone has carved 'Y2' with frantic precision—as if naming this place might tame its strangeness.",
-          "xyzzy_ready": "The air hums with latent energy. You feel the syllables 'XYZZY' form unbidden on your tongue—a key waiting for its lock."
-        },
-        "sensory": {
-          "tactile": "Stone walls vibrate with subterranean resonance",
-          "visual": "Faint phosphorescence outlines the Y-shaped junction"
-        }
-      },
-      "available_edges": ["go_left", "go_right", "say_xyzzy"]
+      "id": 6,
+      "name": "Forest Near Road",
+      "long_description": "YOU ARE IN OPEN FOREST NEAR BOTH A VALLEY AND A ROAD.",
+      "short_description": "YOU'RE IN FOREST",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
     },
     {
-      "id": "final_treasure_chamber",
-      "canonical_name": "Final Treasure Chamber",
-      "score_value": 0,
-      "narrative": {
-        "arrival": {
-          "first_visit": "Gold gleams in your lamplight. Jewels spill across stone floors like frozen rain. Statues of forgotten kings stand sentinel over hoards accumulated across millennia. This is the heart of the mountain—and its hunger.",
-          "all_treasures_deposited": "The chamber falls silent as you place the final treasure. Stone grinds against stone as a passage seals behind you. The mountain has accepted its due. Now it releases you."
-        },
-        "sensory": {
-          "visual": "Gold refracts lamplight into dancing specters on walls",
-          "tactile": "Coins feel unnaturally cold—draining warmth from your hands"
-        }
-      },
-      "available_edges": ["deposit_treasures", "go_south"]
+      "id": 7,
+      "name": "Streambed Slit",
+      "long_description": "AT YOUR FEET ALL THE WATER OF THE STREAM SPLASHES INTO A 2 INCH SLIT IN THE ROCK. DOWNSTREAM THE STREAMBED IS BARE ROCK.",
+      "short_description": "YOU'RE AT SLIT IN STREAMBED",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 8,
+      "name": "Grate Outside",
+      "long_description": "YOU ARE IN A 20 FOOT DEPRESSION FLOORED WITH BARE DIRT. SET INTO THE DIRT IS A STRONG STEEL GRATE MOUNTED IN CONCRETE. A DRY STREAMBED LEADS INTO THE DEPRESSION.",
+      "short_description": "YOU'RE OUTSIDE GRATE",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 9,
+      "name": "Grate Below",
+      "long_description": "YOU ARE IN A SMALL CHAMBER BENEATH A 3X3 STEEL GRATE TO THE SURFACE. A LOW CRAWL OVER COBBLES LEADS INWARD TO THE WEST.",
+      "short_description": "YOU'RE BELOW THE GRATE",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 10,
+      "name": "Cobble Crawl",
+      "long_description": "YOU ARE CRAWLING OVER COBBLES IN A LOW PASSAGE. THERE IS A DIM LIGHT AT THE EAST END OF THE PASSAGE.",
+      "short_description": "YOU'RE IN COBBLE CRAWL",
+      "natural_light": true,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 11,
+      "name": "Debris Room",
+      "long_description": "YOU ARE IN A DEBRIS ROOM, FILLED WITH STUFF WASHED IN FROM THE SURFACE. A LOW WIDE PASSAGE WITH COBBLES BECOMES PLUGGED WITH MUD AND DEBRIS HERE,BUT AN AWKWARD CANYON LEADS UPWARD AND WEST. A NOTE ON THE WALL SAYS 'MAGIC WORD XYZZY'.",
+      "short_description": "YOU'RE IN DEBRIS ROOM.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 12,
+      "name": "Awkward Canyon",
+      "long_description": "YOU ARE IN AN AWKWARD SLOPING EAST/WEST CANYON.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 13,
+      "name": "Bird Chamber",
+      "long_description": "YOU ARE IN A SPLENDID CHAMBER THIRTY FEET HIGH. THE WALLS ARE FROZEN RIVERS OF ORANGE STONE. AN AWKWARD CANYON AND A GOOD PASSAGE EXIT FROM EAST AND WEST SIDES OF THE CHAMBER.",
+      "short_description": "YOU'RE IN BIRD CHAMBER.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 14,
+      "name": "Top of Small Pit",
+      "long_description": "AT YOUR FEET IS A SMALL PIT BREATHING TRACES OF WHITE MIST. AN EAST PASSAGE ENDS HERE EXCEPT FOR A SMALL CRACK LEADING ON.",
+      "short_description": "YOU'RE AT TOP OF SMALL PIT.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 15,
+      "name": "Hall of Mists",
+      "long_description": "YOU ARE AT ONE END OF A VAST HALL STRETCHING FORWARD OUT OF SIGHT TO THE WEST. THERE ARE OPENINGS TO EITHER SIDE. NEARBY, A WIDE STONE STAIRCASE LEADS DOWNWARD. THE HALL IS FILLED WITH WISPS OF WHITE MIST SWAYING TO AND FRO ALMOST AS IF ALIVE. A COLD WIND BLOWS UP THE STAIRCASE. THERE IS A PASSAGE AT THE TOP OF A DOME BEHIND YOU.",
+      "short_description": "YOU'RE IN HALL OF MISTS.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 16,
+      "name": "Narrow Crack",
+      "long_description": "THE CRACK IS FAR TOO SMALL FOR YOU TO FOLLOW.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 14
+    },
+    {
+      "id": 17,
+      "name": "East Bank of Fissure",
+      "long_description": "YOU ARE ON THE EAST BANK OF A FISSURE SLICING CLEAR ACROSS THE HALL. THE MIST IS QUITE THICK HERE, AND THE FISSURE IS TOO WIDE TO JUMP.",
+      "short_description": "YOU'RE ON EAST BANK OF FISSURE.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 18,
+      "name": "Gold Room",
+      "long_description": "THIS IS A LOW ROOM WITH A CRUDE NOTE ON THE WALL. IT SAYS 'YOU WON'T GET IT UP THE STEPS'.",
+      "short_description": "YOU'RE IN NUGGET OF GOLD ROOM.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 19,
+      "name": "Hall of Mountain King",
+      "long_description": "YOU ARE IN THE HALL OF THE MOUNTAIN KING, WITH PASSAGES OFF IN ALL DIRECTIONS.",
+      "short_description": "YOU'RE IN HALL OF MT KING.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 20,
+      "name": "Fatal Pit",
+      "long_description": "YOU ARE AT THE BOTTOM OF THE PIT WITH A BROKEN NECK.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "fatal",
+      "automatic_return": null
+    },
+    {
+      "id": 21,
+      "name": "Fatal Fall",
+      "long_description": "YOU DIDN'T MAKE IT",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "fatal",
+      "automatic_return": null
+    },
+    {
+      "id": 22,
+      "name": "Unclimbable Dome",
+      "long_description": "THE DOME IS UNCLIMBABLE",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 15
+    },
+    {
+      "id": 23,
+      "name": "Locked Grate Outside",
+      "long_description": "YOU CAN'T GO IN THROUGH A LOCKED STEEL GRATE!",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 8
+    },
+    {
+      "id": 24,
+      "name": "Streambed Slit Refusal",
+      "long_description": "YOU DON'T FIT DOWN A TWO INCH HOLE!",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 7
+    },
+    {
+      "id": 25,
+      "name": "Locked Grate Below",
+      "long_description": "YOU CAN'T GO THROUGH A LOCKED STEEL GRATE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 9
+    },
+    {
+      "id": 26,
+      "name": "Historical terminal dispatch",
+      "long_description": null,
+      "short_description": null,
+      "natural_light": false,
+      "kind": "fatal",
+      "automatic_return": null,
+      "repair": "Undescribed source target; terminal sentinel, not a new playable location"
+    },
+    {
+      "id": 27,
+      "name": "West Bank of Fissure",
+      "long_description": "YOU ARE ON THE WEST SIDE OF THE FISSURE IN THE HALL OF MISTS.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 28,
+      "name": "North Side Passage",
+      "long_description": "YOU ARE IN A LOW N/S PASSAGE AT A HOLE IN THE FLOOR. THE HOLE GOES DOWN TO AN E/W PASSAGE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 29,
+      "name": "South Side Chamber",
+      "long_description": "YOU ARE IN THE SOUTH SIDE CHAMBER.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 30,
+      "name": "West Side Chamber",
+      "long_description": "YOU ARE IN THE WEST SIDE CHAMBER OF HALL OF MT KING. A PASSAGE CONTINUES WEST AND UP HERE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 31,
+      "name": "Fissure Refusal",
+      "long_description": "THERE IS NO WAY ACROSS THE FISSURE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 17
+    },
+    {
+      "id": 32,
+      "name": "Snake Refusal",
+      "long_description": "YOU CAN'T GET BY THE SNAKE",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 19
+    },
+    {
+      "id": 33,
+      "name": "Y2",
+      "long_description": "YOU ARE IN A LARGE ROOM, WITH A PASSAGE TO THE SOUTH, A PASSAGE TO THE WEST, AND A WALL OF BROKEN ROCK TO THE EAST. THERE IS A LARGE 'Y2' ON A ROCK IN ROOMS CENTER.",
+      "short_description": "YOU'RE AT Y2",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 34,
+      "name": "Jumble of Rock",
+      "long_description": "YOU ARE IN A JUMBLE OF ROCK, WITH CRACKS EVERYWHERE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 35,
+      "name": "Window on Pit",
+      "long_description": "YOU ARE AT A WINDOW ON A HUGE PIT, WHICH GOES UP AND DOWN OUT OF SIGHT. A FLOOR IS INDISTINCTLY VISIBLE OVER 50 FEET BELOW. DIRECTLY OPPOSITE YOU AND 25 FEET AWAY THERE IS A SIMILAR WINDOW.",
+      "short_description": "YOU'RE AT WINDOW ON PIT",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 36,
+      "name": "Dirty Passage",
+      "long_description": "YOU ARE IN A DIRTY BROKEN PASSAGE. TO THE EAST IS A CRAWL. TO THE WEST IS A LARGE PASSAGE. ABOVE YOU IS A HOLE TO ANOTHER PASSAGE.",
+      "short_description": "YOU'RE IN DIRTY PASSAGE",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 37,
+      "name": "Brink of Small Pit",
+      "long_description": "YOU ARE ON THE BRINK OF A SMALL CLEAN CLIMBABLE PIT. A CRAWL LEADS WEST.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 38,
+      "name": "Bottom of Small Pit",
+      "long_description": "YOU ARE IN THE BOTTOM OF A SMALL PIT WITH A LITTLE STREAM, WHICH ENTERS AND EXITS THROUGH TINY SLITS.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 39,
+      "name": "Dusty Rock Room",
+      "long_description": "YOU ARE IN A LARGE ROOM FULL OF DUSTY ROCKS. THERE IS A BIG HOLE IN THE FLOOR. THERE ARE CRACKS EVERYWHERE, AND A PASSAGE LEADING EAST.",
+      "short_description": "YOU'RE N DUSTY ROCK ROOM.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 40,
+      "name": "Low Crawl East",
+      "long_description": "YOU HAVE CRAWLED THROUGH A VERY LOW WIDE PASSAGE PARALLEL TO AND NORTH OF THE HALL OF MISTS.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 41,
+      "name": "West End of Hall of Mists",
+      "long_description": "YOU ARE AT THE WEST END OF HALL OF MISTS. A LOW WIDE CRAWL CONTINUES WEST AND ANOTHER GOES NORTH. TO THE SOUTH IS A LITTLE PASSAGE 6 FEET OFF THE FLOOR.",
+      "short_description": "YOU'RE AT WEST END OF HALL OF MISTS.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 42,
+      "name": "Maze Passage 42",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 43,
+      "name": "Maze Passage 43",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 44,
+      "name": "Maze Passage 44",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 45,
+      "name": "Maze Passage 45",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 46,
+      "name": "Dead End 46",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 47,
+      "name": "Dead End 47",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 48,
+      "name": "Dead End 48",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 49,
+      "name": "Maze Passage 49",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 50,
+      "name": "Maze Passage 50",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 51,
+      "name": "Maze Passage 51",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 52,
+      "name": "Maze Passage 52",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 53,
+      "name": "Maze Passage 53",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 54,
+      "name": "Dead End 54",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 55,
+      "name": "Maze Passage 55",
+      "long_description": "YOU ARE IN A MAZE OF TWISTY LITTLE PASSAGES, ALL ALIKE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 56,
+      "name": "Dead End 56",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 57,
+      "name": "Brink of Thirty-foot Pit",
+      "long_description": "YOU ARE ON THE BRINK OF A THIRTY FOOT PIT WITH A MASSIVE ORANGE COLUMN DOWN ONE WALL. YOU COULD CLIMB DOWN HERE BUT YOU COULD NOT GET BACK UP. THE MAZE CONTINUES AT THIS LEVEL.",
+      "short_description": "YOU'RE AT BRINK OF PIT.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 58,
+      "name": "Dead End 58",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 59,
+      "name": "Low Crawl West",
+      "long_description": "YOU HAVE CRAWLED THROUGH A VERY LOW WIDE PASSAGE PARALLEL TO AND NORTH OF THE HALL OF MISTS.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 60,
+      "name": "East End of Long Hall",
+      "long_description": "YOU ARE AT THE EAST END OF A VERY LONG HALL APPARENTLY WITHOUT SIDE CHAMBERS. TO THE EAST A LOW WIDE CRAWL SLANTS UP. TO THE NORTH A ROUND TWO FOOT HOLE SLANTS DOWN.",
+      "short_description": "YOU'RE AT EAST END OF LONG HALL.",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 61,
+      "name": "West End of Long Hall",
+      "long_description": "YOU ARE AT THE WEST END OF A VERY LONG FEATURELESS HALL.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 62,
+      "name": "Crossover",
+      "long_description": "YOU ARE AT A CROSSOVER OF A HIGH N/S PASSAGE AND A LOW E/W ONE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 63,
+      "name": "Dead End 63",
+      "long_description": "DEAD END",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 64,
+      "name": "Complex Junction",
+      "long_description": "YOU ARE AT A COMPLEX JUNCTION. A LOW HANDS AND KNEES PASSAGE FROM THE NORTH JOINS A HIGHER CRAWL FROM THE EAST TO MAKE  A WALKING PASSAGE GOING WEST THERE IS ALSO A LARGE ROOM ABOVE. THE AIR IS DAMP HERE. A SIGN IN MIDAIR HERE SAYS 'CAVE UNDER CONSTRUCTION BEYOND THIS POINT. PROCEED AT OWN RISK.'",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 65,
+      "name": "Bedquilt",
+      "long_description": "YOU ARE IN BEDQUILT, A LONG EAST/WEST PASSAGE WITH HOLES EVERYWHERE. TO EXPLORE AT RANDOM SELECT NORTH, SOUTH, UP, OR DOWN.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 66,
+      "name": "Swiss Cheese Room",
+      "long_description": "YOU ARE IN A ROOM WHOSE WALLS RESEMBLE SWISS CHEESE. OBVIOUS PASSAGES GO WEST,EAST,NE, AND NW. PART OF THE ROOM IS OCCUPIED BY A LARGE BEDROCK BLOCK.",
+      "short_description": "YOU'RE IN SWISS CHEESE ROOM",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 67,
+      "name": "Twopit Room",
+      "long_description": "YOU ARE IN THE TWOPIT ROOM. THE FLOOR HERE IS LITTERED WITH THIN ROCK SLABS, WHICH MAKE IT EASY TO DESCEND THE PITS. THERE IS A PATH HERE BYPASSING THE PITS TO CONNECT PASSAGES FROM EAST AND WEST.THERE ARE HOLES ALL OVER, BUT THE ONLY BIG ONE IS ON THE WALL DIRECTLY OVER THE EAST PIT WHERE YOU CAN'T GET TO IT.",
+      "short_description": "YOU'RE IN TWOPIT ROOM",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 68,
+      "name": "Slab Room",
+      "long_description": "YOU ARE IN A LARGE LOW CIRCULAR CHAMBER WHOSE FLOOR IS AN IMMENSE SLAB FALLEN FROM THE CEILING(SLAB ROOM). EAST AND WEST THERE ONCE WERE LARGE PASSAGES, BUT THEY ARE NOW FILLED WITH BOULDERS. LOW SMALL PASSAGES GO NORTH AND SOUTH, AND THE SOUTH ONE QUICKLY BENDS WEST AROUND THE BOULDERS.",
+      "short_description": "YOU'RE IN SLAB ROOM",
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 69,
+      "name": "Secret Canyon Above Room",
+      "long_description": "YOU ARE IN A SECRET NS CANYON ABOVE A LARGE ROOM.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 70,
+      "name": "Secret Canyon Above Passage",
+      "long_description": "YOU ARE IN A SECRET N/S CANYON ABOVE A SIZABLE PASSAGE.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 71,
+      "name": "Secret Canyon Junction",
+      "long_description": "YOU ARE IN SECRET CANYON AT A JUNCTION OF THREE CANYONS, BEARING NORTH, SOUTH, AND SE. THE NORTH ONE IS AS TALL AS THE OTHER TWO COMBINED.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 72,
+      "name": "Large Low Room",
+      "long_description": "YOU ARE IN A LARGE LOW ROOM. CRAWLS LEAD N, SE, AND SW.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 73,
+      "name": "Dead End 73",
+      "long_description": "DEAD END CRAWL.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 74,
+      "name": "Secret Canyon Crossing",
+      "long_description": "YOU ARE IN SECRET CANYON WHICH HERE RUNS E/W. IT CROSSES OVER A VERY TIGHT CANYON 15 FEET BELOW. IF YOU GO DOWN YOU MAY NOT BE ABLE TO GET BACK UP",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 75,
+      "name": "Wide Tight Canyon",
+      "long_description": "YOU ARE AT A WIDE PLACE IN A VERY TIGHT N/S CANYON.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 76,
+      "name": "Narrow Tight Canyon",
+      "long_description": "THE CANYON HERE BECOMES TO TIGHT TO GO FURTHER SOUTH.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 77,
+      "name": "Tall Canyon",
+      "long_description": "YOU ARE IN A TALL E/W CANYON. A LOW TIGHT CRAWL GOES 3 FEET NORTH AND SEEMS TO OPEN UP.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 78,
+      "name": "Boulder Dead End",
+      "long_description": "THE CANYON RUNS INTO A MASS OF BOULDERS - DEAD END.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "location",
+      "automatic_return": null
+    },
+    {
+      "id": 79,
+      "name": "Sewer Pipe Refusal",
+      "long_description": "THE STREAM FLOWS OUT THROUGH A PAIR OF 1 FOOT DIAMETER SEWER PIPES. IT WOULD BE ADVISABLE TO USE THE DOOR.",
+      "short_description": null,
+      "natural_light": false,
+      "kind": "automatic_response",
+      "automatic_return": 3
     }
   ]
 }
