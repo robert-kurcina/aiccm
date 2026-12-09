@@ -47,7 +47,11 @@
       "67": "cave"
     },
     "motion_wildcard": 1,
-    "object_action_order": "verb object or object verb; infer only source-defined cases"
+    "object_action_order": "verb object or object verb; infer only source-defined cases",
+    "notes": [
+      "Source motion list contains 305 in two rows but no vocabulary word resolves to that motion; preserve as inert source data.",
+      "Action code 48 (XYZZY) and 65 (PLUGH) use source travel rows; do not expose them through an omniscient action menu."
+    ]
   },
   "special_travel": {
     "300": {
@@ -169,11 +173,11 @@
           "message": 56
         },
         {
-          "p": 0.1,
+          "p": 0.3,
           "to": 71
         },
         {
-          "p": 0.3,
+          "p": 0.1,
           "to": 72
         }
       ]
