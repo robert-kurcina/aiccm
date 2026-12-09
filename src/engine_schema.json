@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "edition": "Crowther March 31 1977, AICCM bounded modernization",
   "source": {
     "repository": "wh0am1-dev/adventure",
@@ -23,7 +23,8 @@
     "dwarf_phase": "source IDWARF counter",
     "dwarves": "three actor records",
     "known_words": "revealed magic words only",
-    "rng_state": "external seeded state or null"
+    "rng_state": "integer 0..9999 for portable deterministic chat sequence; external injected draws leave seed unchanged",
+    "score": "derived integer 0..100 from goal.scoring and placements; never increment separately"
   },
   "goal": {
     "type": "aiccm_extension",
@@ -36,7 +37,16 @@
     ],
     "deposit_location": 3,
     "condition": "all five treasure placements equal 3",
-    "note": "No original score or formal victory in supplied March source. Optional collection objective, not 350-point edition."
+    "note": "AICCM scoring and completion extension; the March source defines no original score or formal victory. Not the later 350-point edition.",
+    "scoring": {
+      "points_per_deposited_treasure": 20,
+      "maximum": 100,
+      "formula": "20 * count of distinct required treasure IDs whose current placement is 3",
+      "carried_points": 0,
+      "other_points": 0,
+      "penalties": 0,
+      "terminal_policy": "active run completes immediately at 100; death freezes earned score; no additional score after terminal"
+    }
   },
   "parser": {
     "word_width": 5,
@@ -173,11 +183,11 @@
           "message": 56
         },
         {
-          "p": 0.3,
+          "p": 0.1,
           "to": 71
         },
         {
-          "p": 0.1,
+          "p": 0.3,
           "to": 72
         }
       ]
@@ -303,5 +313,26 @@
     "Use readable full text descriptions and numeric IDs; no canonical 350-point score or battery.",
     "Optional completion when all five treasure placements equal 3; source has no such termination.",
     "No automatic disclosure of all map edges or magic words."
-  ]
+  ],
+  "random": {
+    "default_seed": 1977,
+    "algorithm": "next = (21 * current + 137) mod 10000; draw = next / 10000",
+    "mode": "deterministic portable fallback (not independent random draws or cryptographic randomness); optional trusted external RNG fixed before opening",
+    "threshold": "strict less-than; update state once per required draw, not per command",
+    "note": "Do not choose or change the seed mid-game; store every accepted draw. External RNG is a separate mode."
+  },
+  "chat": {
+    "read_only": [
+      "inventory",
+      "score",
+      "status",
+      "help",
+      "hint",
+      "look"
+    ],
+    "hints": "opt-in only; local hints from source message IDs 63,19,21,22 with local state; no full solution or unearned magic words",
+    "terminal": "inventory/score/status remain available; no mutations after end",
+    "command": "one atomic action per exchange; clarify ambiguous or compound inputs; no automatic actions",
+    "score_display": "score / 100, deposited count / 5; no hidden treasure names"
+  }
 }
