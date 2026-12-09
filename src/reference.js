@@ -2,8 +2,8 @@
 // Bounded data interpreter, not an exact historical port.
 function createGame(data,rng=Math.random){
  const {nodes:{nodes},edges:{edges,vocabulary},items:{items},initial_state,engine_schema:cfg}=data;
- const s=JSON.parse(JSON.stringify(initial_state)),N=new Map(nodes.map(n=>[n.id,n])),I=new Map(items.map(i=>[i.id,i]));let events=[];
- const msg=k=>{if(cfg.ambient_messages[k])events.push(cfg.ambient_messages[k]);},draw=()=>{const x=rng();if(!Number.isFinite(x)||x<0||x>=1)throw Error("Invalid RNG");return x;};
+ const s=JSON.parse(JSON.stringify(initial_state)),N=new Map(nodes.map(n=>[n.id,n])),I=new Map(items.map(i=>[i.id,i]));let events=[],randomDraws=[];
+ const msg=k=>{if(cfg.ambient_messages[k])events.push(cfg.ambient_messages[k]);},draw=()=>{const x=rng();if(!Number.isFinite(x)||x<0||x>=1)throw Error("Invalid RNG");randomDraws.push(x);return x;};
  const here=id=>s.placements[id]===s.location||s.placements[id]===-1, lit=()=>N.get(s.location).natural_light||(here(2)&&s.properties[2]===1);
  function render(force=false){const n=N.get(s.location);if(!lit()){msg(16);return;}events.push(force||((s.visits[s.location]??1)-1)%5===0||!n.short_description?n.long_description:n.short_description);
  for(const i of items){if(s.placements[i.id]!==s.location||([6,9].includes(i.id)&&s.placements[10]===-1)||(i.id===11&&s.properties[11]))continue;const d=s.properties[i.id]?i.description_on:i.description_off;if(d)events.push(d);}if(s.location===11&&!s.known_words.includes("xyzzy"))s.known_words.push("xyzzy");}
@@ -29,11 +29,11 @@ function createGame(data,rng=Math.random){
  case 13:if(id===20){s.properties[20]=1;msg(77);return true;}msg(78);return false;
  case 16:msg(id===2?75:76);return true;
  default:msg(42);return false;}}
- function command(input){events=[];if(s.status!=="active")return {ok:false,events:["Session ended."],state:JSON.parse(JSON.stringify(s))};let tokens=input.toLowerCase().trim().split(/\s+/).filter(Boolean);if(tokens.length>1&&["go","walk","run","travel"].includes(tokens[0]))tokens=tokens.slice(1);if(tokens.length>1&&tokens[0]==="enter"){if(["stream","water"].includes(tokens[1])){msg(70);return result(true);}tokens=tokens.slice(1);}
- const codes=tokens.map(t=>vocabulary.find(w=>w.token===t.slice(0,5))?.code);let ok=false;if(codes.some(x=>x===undefined)||!codes.length||codes.length>2){msg(60);}else{const m=codes.find(c=>c<1000),a=codes.find(c=>c>=2000&&c<3000),o=codes.find(c=>c>=1000&&c<2000),q=codes.find(c=>c>=3000);if(q!==undefined){msg(q-3000);ok=true;}else if(a!==undefined){let id=o===undefined?undefined:o-1000;if(id===undefined&&a===1){const local=items.filter(i=>s.placements[i.id]===s.location);if(local.length===1&&!s.dwarves.some(d=>d.seen))id=local[0].id;}ok=action(a-2000,id);}else if(m!==undefined)ok=motion(m);else if(o===1003&& ![8,9].includes(s.location)){if([1,4,7].includes(s.location))ok=motion(49);else if(s.location>=10&&s.location<=14)ok=motion(50);else msg(43);}else events.push("What do you want to do with that object?");}
+ function command(input){events=[];randomDraws=[];if(s.status!=="active")return {ok:false,events:["Session ended."],state:JSON.parse(JSON.stringify(s))};let tokens=input.toLowerCase().trim().split(/\s+/).filter(Boolean);if(tokens.length>1&&["go","walk","run","travel"].includes(tokens[0]))tokens=tokens.slice(1);if(tokens.length>1&&tokens[0]==="enter"){if(["stream","water"].includes(tokens[1])){msg(70);return result(true);}tokens=tokens.slice(1);}
+ const codes=tokens.map(t=>vocabulary.find(w=>w.token===t.slice(0,5))?.code);let ok=false;if(codes.some(x=>x===undefined)||!codes.length||codes.length>2){msg(60);}else{const m=codes.find(c=>c<1000),a=codes.find(c=>c>=2000&&c<3000),o=codes.find(c=>c>=1000&&c<2000),q=codes.find(c=>c>=3000);if(q!==undefined){msg(q-3000);ok=true;}else if(a!==undefined){let id=o===undefined?undefined:o-1000;if(id===undefined&&a===2001){const local=items.filter(i=>s.placements[i.id]===s.location);if(local.length===1&&!s.dwarves.some(d=>d.seen))id=local[0].id;}ok=action(a-2000,id);}else if(m!==undefined)ok=motion(m);else if(o===1003&& ![8,9].includes(s.location)){if([1,4,7].includes(s.location))ok=motion(49);else if(s.location>=10&&s.location<=14)ok=motion(50);else msg(43);}else events.push("What do you want to do with that object?");}
  if(s.status==="active"&&cfg.goal.required_treasures.every(id=>s.placements[id]===cfg.goal.deposit_location)){s.status="completed";events.push("All five treasures have been returned to the well house. Collection objective completed.");}return result(ok);}
- function result(ok){return{ok,events:events.filter(Boolean),state:JSON.parse(JSON.stringify(s))};}
- function opening(){events=[];render(true);return result(true);}
+ function result(ok){return{ok,events:events.filter(Boolean),randomDraws:[...randomDraws],state:JSON.parse(JSON.stringify(s))};}
+ function opening(){events=[];randomDraws=[];render(true);return result(true);}
  return{command,opening,getState:()=>JSON.parse(JSON.stringify(s))};
 }
 module.exports={createGame};
