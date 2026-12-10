@@ -29,3 +29,15 @@ The supplied archive digest is 4a6e99ee53041b61509312b2a9fa7d4fc96c4dec19b5f8c99
     python extract_configuration.py /path/to/advent-1.22.tar.gz ./generated
 
 A local extraction using the committed extractor text succeeded: parsed JSON round-tripped to the exact parsed YAML structure, including ordered arrays; 185 location records, 623 travel rows, 70 object records including sentinel (69 initialized objects), 20 treasures, 6 actors, 62 placed primary/fixed object copies. Every initial placed copy's room membership was checked against initialized positions, with no duplicate or omitted copies. These checks are not a differential comparison against the C struct, object description order, gameplay branches or model behavior. The three checked-in draft rule JSON files and two generated JSON files are the proposed configuration, not a launch bundle. No chat-bundle generator or play admission until remaining semantic coverage and qualification gates pass.
+
+## Source phase and state-oracle increment
+
+- Game outlay now includes P01–P09, the source command state machine and pending answer contract; action system includes ordered vocabulary, object availability exceptions, verb routing and exact carry/drop/light/extinguish branch transcriptions. No source code runs in the intended LLM gameplay treatment.
+- Developer-only state oracle:
+
+      python extract_configuration.py /path/to/advent-1.22.tar.gz ./generated
+      python state_oracle.py /path/to/advent-1.22.tar.gz ./generated ./oracle-evidence
+
+  Use a new output directory. Requires Python 3, PyYAML and POSIX C compiler. The oracle compiles a disposable copy with deterministic seed and I/O/trace instrumentation, captures source logical state at input/confirmation boundaries and termination, compares initial state and the full supplied winning transcript. Never upload oracle output or fixture commands to a gameplay GM/player. Internal continuation locals and individual random draw records are not yet captured; boundary RNG state is captured.
+- [Qualification record](qualification-first-increment.json): no initial-state differences on compared scalars, ordered object lists, object states, dwarves, hints and RNG; 353 native boundary records, 349 final turns, 430 points, identical supplied transcript. The additional manual forecast probe matches 15/15 boundaries on seven selected state fields. This is not a full declarative replay, nor independent LLM qualification.
+- Next: finish exact source branch/message/phase transcriptions for A03 and A05–A12; review special travel and actor/hint algorithms against traces; capture pending continuation and draw-order evidence; then differential LLM gameplay. Keep the launch gate closed.
