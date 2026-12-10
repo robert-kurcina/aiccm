@@ -1,5 +1,7 @@
 # AICCM — Colossal Cave Adventure
 
+**Full 430-point edition:** [AICCM 3.0 / Open Adventure 1.22](editions/open-adventure-430/README.md) uses the supplied original C implementation, with an experimental standalone LLM configuration and a qualified native replay adapter. The remainder of this README describes the preserved 2.1 edition.
+
 A chat-playable, source-derived adventure for ChatGPT, Qwen and other LLMs. The configuration reconstructs the March 31, 1977 Adventure source. AICCM 2.1 adds an explicit five-treasure, 100-point completion objective; this is not the later historical 350- or 430-point edition.
 
 ## Play in a chat interface
