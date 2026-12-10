@@ -21,3 +21,11 @@ Use logical revisioned JSON snapshots, append-only receipts and a private pendin
 ## Current status
 
 World/initial-state extraction and core rules first tranche; action and control-flow translation still requires review, differential testing and completion. No playable parity bundle admitted. No C/Python code is required in the eventual gameplay configuration; extraction/validation tools are developer-only.
+
+## First-tranche verification
+
+The supplied archive digest is 4a6e99ee53041b61509312b2a9fa7d4fc96c4dec19b5f8c993ec75ead26f9d4d. Run (developer only, Python 3 with PyYAML):
+
+    python extract_configuration.py /path/to/advent-1.22.tar.gz ./generated
+
+A local extraction using the committed extractor text succeeded: parsed JSON round-tripped to the exact parsed YAML structure, including ordered arrays; 185 location records, 623 travel rows, 70 object records including sentinel (69 initialized objects), 20 treasures, 6 actors, 62 placed primary/fixed object copies. Every initial placed copy's room membership was checked against initialized positions, with no duplicate or omitted copies. These checks are not a differential comparison against the C struct, object description order, gameplay branches or model behavior. The three checked-in draft rule JSON files and two generated JSON files are the proposed configuration, not a launch bundle. No chat-bundle generator or play admission until remaining semantic coverage and qualification gates pass.
