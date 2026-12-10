@@ -1,0 +1,92 @@
+{
+  "edition": "Open Adventure 1.22",
+  "qualification": "draft_not_admitted",
+  "authority": "Declarative rules govern material state; GM freely realizes committed observations without introducing material facts. Source code and fixture solutions are development-only.",
+  "interface": {
+    "input": "Free-form intent; map to source motion/action and object or pending answer. Clarify before submitting an ambiguous intent. Never silently add actions.",
+    "output": "Creative prose or literal source rendering as treatment; retain perceptible clues and consequences; no compulsory choice menu.",
+    "source_turn": "Count submitted source commands including inventory, score, look and unknown words as source does; yes/no answers do not increment turns. Host-only clarification/retrieval/checkpoint is not a source command.",
+    "suspend": "Explicit player suspend asks consent, charges 5 points and stores the suspended game; resume confirms abandonment if away from initial start. Transparent host checkpoint costs nothing and cannot enable undo/retry.",
+    "fixture_controls": "SEED/WASTE developer-only in ordinary play; preserve semantics in parity fixtures."
+  },
+  "constants": {
+    "max_score": 430,
+    "inventory_limit": 7,
+    "pit_kill_percent": 35,
+    "novice_lamp": 1000,
+    "normal_lamp": 330,
+    "battery_increment": 2500,
+    "warning": 30,
+    "flash": 50,
+    "panic": 15,
+    "max_deaths": 3
+  },
+  "rules": [
+    {
+      "id": "G01",
+      "source": "init.c; main.c:main; misc.c:set_seed",
+      "steps": [
+        "Initialize once from initial state. Ask whether instructions wanted; affirmative sets novice=true and lamp limit=1000; negative retains 330. No source turn charged for answer.",
+        "Then enter do_move followed by do_command. Preserve exact internal phase/cursor; do not assume each input entails a movement cycle."
+      ]
+    },
+    {
+      "id": "G02",
+      "source": "main.c:do_move, do_command, closecheck",
+      "steps": [
+        "At movement boundary prevent outside destination during closng (not nowhere); first attempt sets clock2=15 and panic=true. Seen dwarf whose oldloc is proposed destination blocks actual move if origin not forced or NOARRR.",
+        "Set loc=newloc; update dwarves; handle death for attack or nowhere; if not forced and current dark and wzdark, draw PCT(35), death on success.",
+        "Describe location; Y2 draws PCT(25) even before testing !closng. Forced location moves HERE immediately; otherwise list objects. Before input preserve wzdark, expire knife elsewhere, run hints. Shift foobar positive->negative else zero per submitted command; increment turns; preprocess; run closecheck before dispatch. On closure interrupt pending command. Distinguish action phase returns GO_TOP, GO_CLEAROBJ, GO_MOVE, GO_TERMINATE, GO_WORD2, GO_UNKNOWN, GO_CHECKHINT, GO_DWARFWAKE; complete nested phase table and test before admission."
+      ]
+    },
+    {
+      "id": "G03",
+      "source": "main.c:playermove; make_dungeon.py:buildtravel",
+      "steps": [
+        "Set newloc=current. NUL returns. BACK uses oldloc or oldlc2 if oldloc forced, updates history, disallows NOBACK and requires actual goto (or via forced) then processes its motion normally. LOOK clears wzdark, resets abbreviation and increments detail; CAVE emits contextual source message. Other motion shifts oldloc/oldlc2.",
+        "Expand travel rows in YAML order, verbs in row order mapped to motion IDs as generator does; empty verbs mean HERE. Match first motion or HERE. Evaluate condition: unconditional; pct draws; nodwarves player draws PCT(100); carry; with; not property. If failure skip adjacent entries equal in condition and destination, then test next distinct entry regardless of verb. Goto sets newloc, speak emits and stays.",
+        "Special 1 Plover/Alcove: allow empty hands or emerald only, else stay. Special 2 drop emerald then skip to next distinct travel entry. Special 3 troll crossing: PAIDONCE resets unpaid and restores troll/block; otherwise cross to other original troll location; UNPAID becomes PAIDONCE; carrying bear wrecks bridge, troll gone, bear dead and fixed at destination, death."
+      ]
+    },
+    {
+      "id": "G04",
+      "source": "main.c:listobjects, describe_location",
+      "steps": [
+        "Natural light or local bright lamp prevents darkness. In darkness describe PITCH_DARK unless forced; no object list/discovery. Describe long if visit counter modulo abbnum=0 or short missing. A carried bear is presented. On lit list increment abbreviation, use current object order and skip STEPS if carrying NUGGET.",
+        "For negative property not closed, set found, RUG->RUG_DRAGON, CHAIN->CHAINING_BEAR, EGGS sets seenbigwords; decrement tally. In closed cave omit negative property objects. STEPS property for presentation depends on fixed side. Preserve state-specific text and sound clues."
+      ]
+    },
+    {
+      "id": "G05",
+      "source": "main.c:lampcheck, closecheck",
+      "steps": [
+        "Turn penalty at each source threshold+1. If tally=0 and deep except Y2, decrement clock1. At zero close grate, remove bridge, clear dwarf locations/seen, replace troll with TROLL2, remove living bear, reset chain and axe free; clock1=-1, closng=true; do not run lampcheck on this boundary.",
+        "When clock1<0 decrement clock2. At zero put BOTTLE empty, PLANT thirsty, OYSTER found, LAMP dark, ROD found, DWARF found stashed in LOC_NE; move GRATE and SIGN to LOC_SW; SIGN ENDGAME_SIGN; stash SNAKE chased, BIRD caged, CAGE, ROD2, PILLOW in LOC_SW. Stash MIRROR in LOC_NE and fixed LOC_SW. Destroy carried objects; loc/oldloc/newloc NE, closed=true. Preserve exact stash encoding and source cave phase logic.",
+        "Otherwise if lamp bright decrement limit. At <=30 replace with local fresh battery if lamp here: set battery dead, +2500, clear lmwarn. Otherwise if lamp here and warning not given, set warning and choose source message by battery state/location. At exactly zero set limit=-1, lamp dark; warn if lamp here."
+      ]
+    },
+    {
+      "id": "G06",
+      "source": "main.c:croak",
+      "steps": [
+        "Get obituary indexed by numdie then increment. During closing terminate endgame without resurrection. Otherwise ask consent; refusal or third death ends. On acceptance remove WATER/OIL placements, turn off carried lamp; drop all carried objects in reverse ID at oldlc2 except lamp at LOC_START; loc/oldloc/newloc=LOC_BUILDING."
+      ]
+    },
+    {
+      "id": "G07",
+      "source": "score.c:score",
+      "formula": [
+        "For each treasure with inventory text: add 2 if property neither notfound nor stashed; add k-2 if place=LOC_BUILDING and property=0; k=12 before CHEST,14 CHEST,16 after CHEST.",
+        "Add (3-numdie)*10; 4 only endgame (not scoregame/quitgame); 25 if dflag nonzero; 25 if closng; if closed add bonus none=10,splatter=25,defeat=30,victory=45; add 1 if MAGAZINE at LOC_WITTSEND; add 2.",
+        "Subtract used hint penalties, 5 if novice, 10 if clshnt, trnluz and saved. Max 430. No automatic victory on treasure collection; final mode and class from source thresholds."
+      ]
+    }
+  ],
+  "unqualified": [
+    "Exact command-phase table and parser preprocessing",
+    "Full dwarf/pirate and hint state machines",
+    "Exact closure/endgame stash behavior",
+    "Action branch effects and output order",
+    "Differential replay and fresh-context test"
+  ]
+}
