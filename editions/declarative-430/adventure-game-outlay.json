@@ -5,7 +5,7 @@
   "interface": {
     "input": "Free-form intent; map to source motion/action and object or pending answer. Clarify before submitting an ambiguous intent. Never silently add actions.",
     "output": "Creative prose or literal source rendering as treatment; retain perceptible clues and consequences; no compulsory choice menu.",
-    "source_turn": "Count submitted source commands including inventory, score, look and unknown words as source does; yes/no answers do not increment turns. Host-only clarification/retrieval/checkpoint is not a source command.",
+    "source_turn": "Only get_command_input accepted source command increments turns; source SEED subsequently decrements. A command may bypass closecheck (ENTER WATER/STREAM), shift second word without extra turn, or ask for new source input. Yes/no answer, blank/overlong raw command UX retry and external clarification do not consume a source turn.",
     "suspend": "Explicit player suspend asks consent, charges 5 points and stores the suspended game; resume confirms abandonment if away from initial start. Transparent host checkpoint costs nothing and cannot enable undo/retry.",
     "fixture_controls": "SEED/WASTE developer-only in ordinary play; preserve semantics in parity fixtures."
   },
@@ -35,7 +35,7 @@
       "source": "main.c:do_move, do_command, closecheck",
       "steps": [
         "At movement boundary prevent outside destination during closng (not nowhere); first attempt sets clock2=15 and panic=true. Seen dwarf whose oldloc is proposed destination blocks actual move if origin not forced or NOARRR.",
-        "Set loc=newloc; update dwarves; handle death for attack or nowhere; if not forced and current dark and wzdark, draw PCT(35), death on success.",
+        "Set loc=newloc; update dwarves; handle death for attack or nowhere; if not forced and current dark and wzdark draw PCT(35), death on success. Then use exact command_machine P01–P09; do not merge phase-specific turns, closecheck, move or description events.",
         "Describe location; Y2 draws PCT(25) even before testing !closng. Forced location moves HERE immediately; otherwise list objects. Before input preserve wzdark, expire knife elsewhere, run hints. Shift foobar positive->negative else zero per submitted command; increment turns; preprocess; run closecheck before dispatch. On closure interrupt pending command. Distinguish action phase returns GO_TOP, GO_CLEAROBJ, GO_MOVE, GO_TERMINATE, GO_WORD2, GO_UNKNOWN, GO_CHECKHINT, GO_DWARFWAKE; complete nested phase table and test before admission."
       ]
     },
@@ -52,7 +52,7 @@
       "id": "G04",
       "source": "main.c:listobjects, describe_location",
       "steps": [
-        "Natural light or local bright lamp prevents darkness. In darkness describe PITCH_DARK unless forced; no object list/discovery. Describe long if visit counter modulo abbnum=0 or short missing. A carried bear is presented. On lit list increment abbreviation, use current object order and skip STEPS if carrying NUGGET.",
+        "Natural light or local bright lamp prevents darkness. If not forced and dark substitute PITCH_DARK for room description. Emit carried bear before description. Long if abbrev modulo abbnum=0 or short absent. At Y2 draw PCT(25) before checking !closng. Forced locations move immediately and skip listobjects. Otherwise in light increment abbrev, traverse current actual object order; skip STEPS when carrying NUGGET.",
         "For negative property not closed, set found, RUG->RUG_DRAGON, CHAIN->CHAINING_BEAR, EGGS sets seenbigwords; decrement tally. In closed cave omit negative property objects. STEPS property for presentation depends on fixed side. Preserve state-specific text and sound clues."
       ]
     },
@@ -109,10 +109,156 @@
     }
   ],
   "unqualified": [
-    "Exact command-phase table and parser preprocessing",
     "Exact closure/endgame stash behavior",
     "Action branch effects and output order",
     "Differential replay and fresh-context test",
-    "Dwarf/pirate and hint translations drafted but require exact source-order candidate, early-return and boundary replay review"
-  ]
+    "Dwarf/pirate and hint translations drafted but require exact source-order candidate, early-return and boundary replay review",
+    "Command-machine P01–P09 transcribed from source; independent LLM phase replay not yet verified."
+  ],
+  "command_machine": {
+    "source": [
+      "main.c:do_move,do_command,preprocess_command,main",
+      "misc.c:clear_command,tokenize,get_command_input,yes_or_no,silent_yes_or_no",
+      "actions.c:action"
+    ],
+    "runtime_state": {
+      "phase": "MOVE | DESCRIBE | PRE_INPUT | PREPROCESS_INPUT | DISPATCH | PENDING_ANSWER | TERMINAL",
+      "command": {
+        "part": "unknown | intransitive | transitive",
+        "verb": "action ID or ACT_NULL",
+        "obj": "object ID or NO_OBJECT/INTRANSITIVE",
+        "state": "EMPTY | GIVEN | PREPROCESSED | PROCESSING | EXECUTED",
+        "word": "two slots with raw token, vocabulary ID, type"
+      },
+      "continuation": "For nested questions record exact rule ID, continuation step and all locals needed to resume, not merely question text."
+    },
+    "rules": [
+      {
+        "id": "P01",
+        "when": "new game after novice answer or previous outer iteration returns true or false",
+        "effects": [
+          "Run do_move exactly once (G02). If do_move returns false, restart outer loop with MOVE; otherwise enter do_command.",
+          "At do_command entry clear command via P02, then DESCRIBE. A MOVE/NUL is not equivalent to an immediate input; it can cause dwarves or darkness."
+        ]
+      },
+      {
+        "id": "P02",
+        "operation": "clear_command",
+        "effects": [
+          "verb=ACT_NULL, part=unknown, game.oldobj=previous command.obj, obj=NO_OBJECT, state=EMPTY. Do not reset oldobj independently. Initial static command is zeroed."
+        ]
+      },
+      {
+        "id": "P03",
+        "when": "DESCRIBE",
+        "effects": [
+          "Run G04 location description (bear message before description; Y2 draw after description). If FORCED, playermove(HERE) and exit to MOVE, no input or object list.",
+          "Otherwise listobjects (G04), clear_command (P02), enter PRE_INPUT."
+        ]
+      },
+      {
+        "id": "P04",
+        "when": "PRE_INPUT, command state <= GIVEN",
+        "effects": [
+          "If closed, carried negative-property oyster emits source look state 1; for each carried object in ID order with negative property replace prop by -1-prop (unstash, including -1->0).",
+          "Set wzdark from current IS_DARK_HERE; if knfloc>0 and not current loc set 0.",
+          "Enter PREPROCESS_INPUT."
+        ]
+      },
+      {
+        "id": "P05",
+        "when": "PREPROCESS_INPUT, state < PREPROCESSED",
+        "effects": [
+          "Run checkhints (G10); preserve pending question continuations. Get one valid source input, skipping blank and >2-word UX retries without changing turns; natural-language normalization is outside the source machine.",
+          "Tokenize into two slots, preserving prior part, verb and obj; state=GIVEN. foobar=negative of positive foobar, otherwise 0; turns += 1. Apply P06. If not PREPROCESSED loop P05 directly, not P04.",
+          "After PREPROCESSED call closecheck (G05) exactly once. If it returns true, discard command and exit to MOVE. Otherwise DISPATCH."
+        ]
+      },
+      {
+        "id": "P06",
+        "operation": "preprocess",
+        "cases": [
+          {
+            "if": "word0 motion ENTER and word1 id STREAM or WATER",
+            "then": "Emit FEET_WET if LIQLOC=WATER else WHERE_QUERY. Do not set PREPROCESSED; return to P05. This submitted command incremented turns but does not run closecheck."
+          },
+          {
+            "if": "word0 OBJECT and word1 ACTION",
+            "then": "Swap full token records (object-verb to verb-object). Continue inside original object branch; numeric IDs in following checks are compared exactly as source."
+          },
+          {
+            "if": "original word0 OBJECT branch and current word0.id=GRATE",
+            "then": "Set word0.type=MOTION; change ID to DEPRESSION in START/VALLEY/SLIT, to ENTRANCE in COBBLE/DEBRIS/AWKWARD/BIRDCHAMBER/PITTOP; otherwise preserve numeric ID."
+          },
+          {
+            "if": "original word0 OBJECT branch and current word0.id WATER or OIL, word1.id PLANT or DOOR, AT(word1.id)",
+            "then": "word1=word0; word0.id=POUR, type=ACTION, raw='pour'."
+          },
+          {
+            "if": "original word0 OBJECT branch and current word0.id=CAGE, word1.id=BIRD and both HERE",
+            "then": "word0.id=CARRY, type=ACTION."
+          },
+          {
+            "if": "not early ENTER return",
+            "then": "If word0.type=NO_WORD_TYPE set MOTION; state=PREPROCESSED."
+          }
+        ]
+      },
+      {
+        "id": "P07",
+        "operation": "DISPATCH",
+        "effects": [
+          "While state=PREPROCESSED set PROCESSING. If word0.id=WORD_NOT_FOUND emit DONT_KNOW with raw word, clear_command and leave dispatch.",
+          "If raw word0 equals 'west' ignoring case increment iwest and emit W_IS_WEST exactly at 10; if raw word0 equals 'go' and word1.id != WORD_EMPTY increment igo and emit GO_UNNEEDED exactly at 10.",
+          "MOTION: playermove(id), state=EXECUTED. OBJECT: part=unknown,obj=id. ACTION: part=transitive if word1.type=NUMERIC else intransitive; verb=id. NUMERIC in normal mode: DONT_KNOW, clear_command. Nonmotion valid cases call action(command) using action dispatch table; apply P08."
+        ]
+      },
+      {
+        "id": "P08",
+        "operation": "action return",
+        "cases": [
+          {
+            "code": "GO_TERMINATE",
+            "then": "state=EXECUTED; return to outer MOVE (name does not itself terminate game)."
+          },
+          {
+            "code": "GO_MOVE",
+            "then": "playermove(NUL); state=EXECUTED; return to outer MOVE."
+          },
+          {
+            "code": "GO_WORD2",
+            "then": "word0=word1; word1=empty token; state=PREPROCESSED; reenter P07 without new turn, closecheck, hint or draw except actual subsequent action."
+          },
+          {
+            "code": "GO_UNKNOWN",
+            "then": "Capitalize first raw character, emit DO_WHAT; obj=NO_OBJECT; state=GIVEN; return P04 retaining verb/part."
+          },
+          {
+            "code": "GO_CHECKHINT",
+            "then": "state=GIVEN; return P04 retaining verb/obj/part."
+          },
+          {
+            "code": "GO_DWARFWAKE",
+            "then": "Emit DWARVES_AWAKEN, terminate(endgame)."
+          },
+          {
+            "code": "GO_CLEAROBJ",
+            "then": "clear_command P02; return P04; no MOVE or DESCRIBE."
+          },
+          {
+            "code": "GO_TOP",
+            "then": "Leave state PROCESSING; exit input loops; return DESCRIBE within do_command; no outer MOVE."
+          }
+        ]
+      },
+      {
+        "id": "P09",
+        "operation": "yes/no input",
+        "effects": [
+          "Record pending continuation, no source turn, no foobar change, no hint/closecheck. Source accepts first token starting y or n (case-insensitive); retry otherwise. Natural-language yes/no is UX mapping only. yes_or_no emits question each retry, chosen reply text after acceptance; silent_yes_or_no does not emit question. Continue at exact requesting branch."
+        ]
+      }
+    ],
+    "visibility": "Private command cursor, pending continuation, random state and rule IDs are state-adjudicator data; creative GM receives only semantic circumstances/outcomes and actual request for clarification or consent."
+  }
 }
