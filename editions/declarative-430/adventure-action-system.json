@@ -14,10 +14,45 @@
         "CARRY"
       ],
       "source": "vcarry",
-      "ordered_cases": [
-        "Infer only single object in local list without dwarf. Already carried refusal. MESSAG destroyed. Fixed objects refuse with source-specific message. WATER/OIL require bottle, may delegate to FILL or take bottle.",
-        "Limit holdng>=7 refuses. Bird uncaged requires carried cage, no carried rod; forest uncaged bird destroyed; stashed/caged case separate. Caged bird and cage co-carried. Carry primary, liquid follows bottle. Gemstone removed from cavity becomes found, cavity empty."
-      ]
+      "ordered_rules": [
+        {
+          "if": "obj=INTRANSITIVE",
+          "then": "If local ordered object list empty, has more than one entry, or atdwrf(loc)>0, return GO_UNKNOWN. Otherwise obj=sole entry's actual numeric copy ID."
+        },
+        {
+          "if": "TOTING(obj)",
+          "then": "Emit verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=MESSAG",
+          "then": "REMOVE_MESSAGE; DESTROY(MESSAG); GO_CLEAROBJ."
+        },
+        {
+          "if": "obj.fixed!=IS_FREE",
+          "then": "Emit PLANT: DEEP_ROOTS if thirsty or stashed else YOU_JOKING; BEAR: BEAR_CHAINED if SITTING_BEAR else YOU_JOKING; CHAIN: STILL_LOCKED if bear not UNTAMED_BEAR else YOU_JOKING; RUG: RUG_HOVERS if RUG_HOVER else YOU_JOKING; URN: URN_NOBUDGE; CAVITY: DOUGHNUT_HOLES; BLOOD: FEW_DROPS; SIGN: HAND_PASSTHROUGH; other: YOU_JOKING. GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=WATER or OIL",
+          "then": "If !HERE(BOTTLE) or LIQUID()!=obj: if bottle not carried emit NO_CONTAINER; else if BOTTLE.prop=EMPTY_BOTTLE return fill(verb,BOTTLE); else BOTTLE_FULL. GO_CLEAROBJ unless delegated. Otherwise obj=BOTTLE, continue."
+        },
+        {
+          "if": "holdng>=7",
+          "then": "CARRY_LIMIT; GO_CLEAROBJ (test before caging or co-carrying)."
+        },
+        {
+          "if": "obj=BIRD and BIRD.prop!=BIRD_CAGED and not stashed",
+          "then": "If BIRD_FOREST_UNCAGED: destroy bird, BIRD_CRAP, GO_CLEAROBJ. If cage not carried: CANNOT_CARRY, GO_CLEAROBJ. If rod carried: BIRD_EVADES, GO_CLEAROBJ. Else BIRD.prop=BIRD_CAGED."
+        },
+        {
+          "if": "obj BIRD or CAGE and OBJECT_STATE_EQUALS(BIRD,BIRD_CAGED)",
+          "then": "carry(BIRD+CAGE-obj,loc), then continue."
+        },
+        {
+          "if": "otherwise/fallthrough",
+          "then": "carry(obj,loc). If bottle with liquid, set that liquid.place=CARRIED directly (no carry bookkeeping). If gemstone and prop!=STATE_FOUND, set gemstone found and cavity empty. OK_MAN; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
     },
     {
       "id": "A02",
@@ -25,11 +60,53 @@
         "DROP"
       ],
       "source": "discard",
-      "ordered_cases": [
-        "ROD aliases carried ROD2 if necessary. Must carry target.",
-        "Gem at empty cavity fits; cavity full, gemstone in cavity; emerald/ruby can raise/lower rug and modify fixed endpoint. Coins at vending machine consumed, battery dispensed. Liquids map to bottle; dropping bottle removes liquid placement.",
-        "Bear at troll drives troll away and replaces with TROLL2. Vase except original pillow location: survives if pillow present, otherwise dropped/broken fixed. Cage drops caged bird. Bird at living dragon burnt; bird at snake drives it off (closed cave wakes dwarves); set uncaged or forest uncaged. Other ordinary drops."
-      ]
+      "ordered_rules": [
+        {
+          "if": "obj=ROD and !TOTING(ROD) and TOTING(ROD2)",
+          "then": "obj=ROD2; continue."
+        },
+        {
+          "if": "!TOTING(obj)",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "GSTONE(obj) and AT(CAVITY) and CAVITY.prop!=CAVITY_FULL",
+          "then": "GEM_FITS; obj.prop=STATE_IN_CAVITY; cavity full. If HERE(RUG) and ((EMERALD and rug not HOVER) or (RUBY and rug HOVER)): emit RUBY:RUG_SETTLES, otherwise rug carried:RUG_WIGGLES, else RUG_RISES. If rug not carried or obj RUBY, toggle rug property HOVER/FLOOR; move fixed copy to original sapphire location if hovering else numeric RUG_FLOOR (0). Drop gemstone here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=COINS and HERE(VEND)",
+          "then": "Destroy COINS; drop BATTERY here; emit BATTERY look FRESH_BATTERIES (does not explicitly reset property); GO_CLEAROBJ."
+        },
+        {
+          "if": "LIQUID()=obj",
+          "then": "obj=BOTTLE; continue."
+        },
+        {
+          "if": "obj=BOTTLE and LIQUID()!=NO_OBJECT",
+          "then": "Set liquid.place=LOC_NOWHERE directly; continue."
+        },
+        {
+          "if": "obj=BEAR and AT(TROLL)",
+          "then": "state_change(TROLL,TROLL_GONE); move both TROLL copies to nowhere/free; move TROLL2 copies to original TROLL endpoints; juggle CHASM; drop bear here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=VASE and loc!=original PILLOW placement",
+          "then": "state_change(VASE,VASE_WHOLE if AT(PILLOW) else VASE_DROPPED); if not whole set fixed=IS_FIXED; drop here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CAGE and BIRD.prop=BIRD_CAGED",
+          "then": "drop(BIRD,loc); continue to ordinary drop."
+        },
+        {
+          "if": "obj=BIRD",
+          "then": "If AT(DRAGON) and DRAGON_BARS: BIRD_BURNT; DESTROY(BIRD); GO_CLEAROBJ. Else if HERE(SNAKE): BIRD_ATTACKS; if closed return GO_DWARFWAKE; otherwise DESTROY(SNAKE); snake.prop=SNAKE_CHASED. Else OK_MAN. Set bird.prop BIRD_FOREST_UNCAGED if FOREST(loc), otherwise BIRD_UNCAGED; drop here; GO_CLEAROBJ."
+        },
+        {
+          "if": "otherwise/fallthrough",
+          "then": "OK_MAN then drop(obj,loc); GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
     },
     {
       "id": "A03",
@@ -50,9 +127,45 @@
         "EXTINGUISH"
       ],
       "source": "light; extinguish",
-      "ordered_cases": [
-        "LIGHT infer exactly one eligible lamp/urn; extinguish prefers lit urn over lamp if both. Lamp cannot light if limit<0; otherwise bright; when previously dark return GO_TOP. Extinguish lamp to dark and warn if dark. Urn empty cannot be lit; dark/oily urn lit, extinguish to dark if not empty. Dragon/volcano refuse."
-      ]
+      "ordered_rules": [
+        {
+          "if": "LIGHT and obj=INTRANSITIVE",
+          "then": "Count HERE(LAMP) with LAMP_DARK and limit>=0, HERE(URN) with URN_DARK; if exactly one select it else GO_UNKNOWN."
+        },
+        {
+          "if": "LIGHT URN",
+          "then": "state_change(URN,URN_EMPTY if empty else URN_LIT); GO_CLEAROBJ."
+        },
+        {
+          "if": "LIGHT LAMP",
+          "then": "If limit<0 emit LAMP_OUT, GO_CLEAROBJ. Else state_change(LAMP,LAMP_BRIGHT); if wzdark GO_TOP else GO_CLEAROBJ."
+        },
+        {
+          "if": "LIGHT other",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH and obj=INTRANSITIVE",
+          "then": "If local bright lamp choose LAMP; if local lit urn choose URN overriding lamp. If neither GO_UNKNOWN."
+        },
+        {
+          "if": "EXTINGUISH URN",
+          "then": "If not empty state_change(URN,URN_DARK), else emit URN change text URN_DARK without changing state; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH LAMP",
+          "then": "state_change(LAMP,LAMP_DARK); emit PITCH_DARK only if IS_DARK_HERE; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH DRAGON or VOLCANO",
+          "then": "BEYOND_POWER; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH other",
+          "then": "Verb default; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
     },
     {
       "id": "A05",
@@ -130,7 +243,10 @@
       "source": "read; listen; find; inven; brief; score",
       "ordered_cases": [
         "READ infer one local nonstashed readable object if lit; oyster special when carried and closed, consent for 10-point clue; otherwise source state-specific text. LISTEN location sound then eligible object sounds in ID order, bird sound offset by blooded, generated word interpolation and source terminal bird destruction. FIND only local/carry/liquid/dwarf, closed cave nearby response, no omniscience. INVENTORY no object lists carried except bear special, object uses FIND. BRIEF changes abbnum/detail; SCORE scoregame."
-      ]
+      ],
+      "inventory_detail": {
+        "order": "Loop object IDs 1..NOBJECTS-1 excluding BEAR and noncarried. Before first carried object emit NOW_HOLDING, then touch text for each. If bear carried emit TAME_BEAR; if no ordinary carried objects emit NO_CARRY even if bear present. GO_CLEAROBJ. With an object route to FIND via dispatch."
+      }
     },
     {
       "id": "A11",
@@ -163,7 +279,7 @@
     }
   ],
   "known_gaps": [
-    "Exact per-branch messages and phase returns inside the 12 action families still require source verification. Outer action dispatch, presence exceptions and verb/target routing are now explicit.",
+    "Outer action dispatch and source branch transcriptions for A01 carry, A02 drop and A04 light/extinguish are explicit. A03 and A05–A12 still need equivalent exact branch/message/phase review; no action family has independent replay qualification.",
     "Dwarf/pirate and hint algorithms remain outstanding in game outlay.",
     "No LLM-only differential test has been run. Do not launch this draft."
   ],
