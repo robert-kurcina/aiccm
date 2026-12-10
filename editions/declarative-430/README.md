@@ -49,3 +49,22 @@ All 12 action families now have explicit source-ordered branch transcriptions, i
 Developer-only: `python oracle_draws.py /path/to/advent-1.22.tar.gz ./extended-evidence` records seeds, draw ranges/results, command cursors, and tagged confirmation entry points in addition to the prior boundary oracle. Eleven selected fixture replays preserve the base oracle's transcripts and boundary states; 3,756 draws and 1,913 boundary RNG states check against the declared LCG. Native fixture commands and output remain private test data, not runtime configuration. Snapshot save/resume filename prompts and complete continuation locals are not captured. The probe records 15/15 predicted liquid/custody boundaries (90 selected property values). See `qualification-ordered-actions.json`.
 
 Next: reconcile helper and travel semantics, autonomous actors, hints and closure against source and traces; add source-to-rule coverage ledger and declarative bundle/admission check. Then conduct independent LLM-only replay without an answer key. Do not confuse the oracle with the game engine or migrate storage.
+
+## Core semantics and experimental bundle increment
+
+Normalized movement tables now come from the pinned source generator at development time. They retain 878 compiled travel entries (including sentinel), 185 tkey indices, 185 condition masks (including initialization-derived FORCED), and object-state symbols. Local comparison against compiled C data matched all travel entries, tkey indices and masks. This is exact data extraction, not execution parity. Reproduce with:
+
+    python verify_tables.py /path/to/advent-1.22.tar.gz
+
+The game outlay now reconciles G02/G03/G05/G06/G08/G09/G10 against source control flow: BACK fallback, failed conditional travel, special destinations, scratch newloc during actor scan, dwarf death continuation, hint loop continuation, timers and endgame stash order. The state system distinguishes ordered object lists from placements and documents message interpolation and source quirks. See coverage-ledger.json for 14 source-function groups and candidate fixtures. All 10 game rule IDs, 9 command-phase IDs and 12 action family IDs are present and parsed, with ordered rules for each action family. This is structural coverage, not branch qualification.
+
+Developer-only generation of a JSON-only experimental bundle:
+
+    python build_research_bundle.py /path/to/advent-1.22.tar.gz AICCM-430-RESEARCH.md --experimental
+    python build_research_bundle.py /path/to/advent-1.22.tar.gz AICCM-430-RESEARCH.md --experimental --check
+
+The builder generates scenario and initial state from the pinned archive, inserts normalized tables, and emits five JSON sections. It rejects ordinary release invocation, missing rule IDs, incomplete action-family structure, wrong edition and source digest. It excludes C, source generator code, test commands, oracle output and walkthrough. This experimental-only permission supersedes the earlier blanket draft launch restriction for explicitly authorized research; ordinary parity release remains blocked. Extraction and the repository JSON structural checks were exercised separately; the combined CLI has not been run against a checked-out branch in this increment. Verify the generated artifact before experimental use.
+
+For the first independent test, choose literal rendering, feed source commands one boundary at a time, request a private audit receipt from the adjudicator and compare it outside the model with the C state oracle. Do not give the model expected results or a future command sequence. Preserve the first divergence and distinguish command mapping, state, rule selection, random draws and prose. Test fresh context at an immutable pending/command boundary. Only then compare Vanilla GM realization of matched semantic observations; do not adopt additional AGE guidance, SQLite or a new runtime in this increment.
+
+Remaining limits: source-function mapping does not establish exhaustive branch correctness; no independent LLM differential replay, save/resume adaptation qualification, complete continuation-local capture, or creative-play result. No claim of a fully playable parity release.

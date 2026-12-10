@@ -1,0 +1,245 @@
+{
+  "edition": "Open Adventure 1.22",
+  "source_archive_sha256": "4a6e99ee53041b61509312b2a9fa7d4fc96c4dec19b5f8c993ec75ead26f9d4d",
+  "admission": "experimental_only",
+  "grade_definitions": {
+    "extracted_verified": "Exact compared source data, not gameplay execution.",
+    "transcribed": "Source semantics represented; independent replay not demonstrated.",
+    "adapted_unqualified": "Intentional UX adaptation; semantic tests outstanding."
+  },
+  "groups": [
+    {
+      "source": "make_dungeon.py:buildtravel,get_condbits,get_objects; init.c:initialise",
+      "rules": [
+        "scenario.derived_tables",
+        "initial_state"
+      ],
+      "grade": "extracted_verified",
+      "evidence": "878 travel records and 185 tkey/masks exact against compiled C; initial logical state prior oracle match. State constant extraction not separately compiled-asserted.",
+      "fixtures": [
+        "win430"
+      ]
+    },
+    {
+      "source": "main.c:playermove,traveleq",
+      "rules": [
+        "G03"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "goback",
+        "plover",
+        "specials",
+        "troll_returns",
+        "axebear"
+      ]
+    },
+    {
+      "source": "main.c:do_move,do_command,preprocess_command,describe_location,listobjects; misc.c:get_command_input,tokenize,clear_command",
+      "rules": [
+        "G02",
+        "G04",
+        "P01-P09"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "illformed",
+        "illformed2",
+        "intransitivecarry",
+        "pitfall",
+        "stashed"
+      ]
+    },
+    {
+      "source": "main.c:checkhints",
+      "rules": [
+        "G10"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "hint_grate",
+        "hint_snake",
+        "hint_dark",
+        "hint_urn",
+        "hint_jade",
+        "fail_hint_ogre",
+        "fail_hint_woods"
+      ]
+    },
+    {
+      "source": "main.c:dwarfmove,spotted_by_pirate",
+      "rules": [
+        "G08",
+        "G09"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "dwarf",
+        "dwarf_alternative",
+        "axeorama",
+        "pirate_carry",
+        "pirate_pyramid",
+        "pirate_spotted"
+      ]
+    },
+    {
+      "source": "main.c:closecheck,lampcheck,croak",
+      "rules": [
+        "G05",
+        "G06"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "lampdim",
+        "lampdim2",
+        "lampdim3",
+        "panic",
+        "panic2",
+        "reincarnate",
+        "death-jump",
+        "turnpenalties",
+        "endobjects"
+      ]
+    },
+    {
+      "source": "score.c:score,terminate",
+      "rules": [
+        "G07"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "win430",
+        "endgame428",
+        "splatter",
+        "defeat",
+        "turnpenalties"
+      ]
+    },
+    {
+      "source": "misc.c:carry,drop,move,juggle,put,atdwrf,state_change,set_seed,randrange; advent.h:state macros",
+      "rules": [
+        "state.relations",
+        "state.operations",
+        "state.rng"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "birdweight",
+        "dropcagedbird",
+        "gemstates",
+        "win430"
+      ],
+      "evidence": "Native draw arithmetic checked in prior oracle; no independent rule-execution proof."
+    },
+    {
+      "source": "misc.c:vspeak,pspeak,rspeak,sspeak; yes_or_no,silent_yes_or_no",
+      "rules": [
+        "state.messages",
+        "P09"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "listen",
+        "listenloud",
+        "hint_grate",
+        "barehands"
+      ]
+    },
+    {
+      "source": "actions.c:action,vcarry,discard,chain,lock,light,extinguish",
+      "rules": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "command_dispatch"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "carrybird",
+        "carryfreebird",
+        "lockchain",
+        "trident",
+        "vending",
+        "gemstates"
+      ]
+    },
+    {
+      "source": "actions.c:attack,throwit,throw_support,feed,eat,drink,fill,pour",
+      "rules": [
+        "A05",
+        "A06",
+        "A07"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "barehands",
+        "dragon_secret5",
+        "ogre_no_dwarves",
+        "axebear",
+        "fillfail",
+        "fillvase",
+        "oilplant",
+        "water_plant2"
+      ]
+    },
+    {
+      "source": "actions.c:wave,rub,fly,say,bigwords,reservoir",
+      "rules": [
+        "A08",
+        "A09"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "magicwords",
+        "bigfail",
+        "eggs_done",
+        "eggs_vanish",
+        "drown",
+        "urntest",
+        "flyback"
+      ]
+    },
+    {
+      "source": "actions.c:read,listen,find,inven,brief,blast,vbreak,wake,quit,seed,waste",
+      "rules": [
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "grade": "transcribed",
+      "fixtures": [
+        "oysterbug",
+        "listen",
+        "breakmirror",
+        "wakedwarves",
+        "defeat",
+        "splatter",
+        "win430"
+      ]
+    },
+    {
+      "source": "saveresume.c:suspend,resume,restore,savefile; main.c:main",
+      "rules": [
+        "A12",
+        "G01",
+        "P09"
+      ],
+      "grade": "adapted_unqualified",
+      "fixtures": [
+        "saveresume.1",
+        "savefail",
+        "resumefail",
+        "savetamper"
+      ],
+      "notes": "Logical snapshot IDs instead of native filenames/binary structs; explicit point charge retained. Automatic persistence no charge. Native CLI flags, terminal display, log handling and signals not runtime requirements."
+    }
+  ],
+  "blockers": [
+    "Independent LLM-only source-command differential replay has not been performed.",
+    "Branch-level semantic coverage and source message realization still require testing; grouping by function is not proof every branch is correct.",
+    "Save/resume snapshot adaptation and fresh-context continuation not qualified.",
+    "Native transcript tests are not model execution tests."
+  ],
+  "release_gate": "Do not represent a research bundle as qualified parity. Release requires reviewed branch coverage, independent differential replay with first-divergence reporting, full winning replay and targeted failures/continuations, and explicit author acceptance."
+}

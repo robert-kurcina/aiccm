@@ -7,14 +7,17 @@
     "carried": "place=-1",
     "nowhere": "place=0",
     "fixed": "fixed=-1 immovable; 0 free; positive second location",
-    "at": "primary or fixed equals current loc",
+    "at": "Primary or fixed position equals game.loc, not a test of membership in the display list.",
     "here": "at or carried",
-    "dark": "not LIT and (lamp dark or not HERE(LAMP))",
+    "dark": "!LIT(loc) and (LAMP.prop=LAMP_DARK or !HERE(LAMP)); do not substitute a generic positive-property test.",
     "liquid": "BOTTLE state selects WATER/OIL/none; location flags FLUID/OILY select liquid",
-    "forced": "first travel motion HERE and long description exists",
+    "forced": "Use derived_tables.conditions mask FORCED bit; computed once at initialization from non-null long description and first travel motion HERE.",
     "outside": "ABOVE or FOREST",
     "deep": "DEEP flag",
-    "property": "-1 notfound; 0 found; <-1 stashed; stash(p)=-1-p; source state_equals accepts p or stash(p)"
+    "property": "STATE_NOTFOUND=-1, STATE_FOUND=0, STATE_IN_CAVITY=1. OBJECT_IS_STASHED means prop<-1, OBJECT_IS_NOTFOUND exactly -1; stash(p)=-1-p; OBJECT_STATE_EQUALS compares raw p or stash(p).",
+    "inside": "!OUTSIDE(loc) or LOC_BUILDING",
+    "atdwrf": "Return 0 if dflag<2; else scan ordinary dwarves 1..5 in order, return first index whose loc=where; if none and any dwarf loc!=0 return 0; otherwise -1. Ignore pirate. Preserve source return for where=0.",
+    "gemstone": "EMERALD, RUBY, AMBER or SAPPH only."
   },
   "rng": {
     "algorithm": "randrange(n)=floor(n*x/1048576), then x=(1093*x+221587) mod 1048576 using old x",
@@ -22,13 +25,13 @@
     "percent": "randrange(100)<p; preserve order and short-circuit; no guessed numbers or rerolls."
   },
   "operations": {
-    "carry": "If primary already carried no-op; else set place=-1, increment holdng unless BIRD; remove copy from former room order. Fixed copy removal does not change holdng.",
-    "drop": "Primary carried decrements holdng except BIRD; set primary/fixed position; prepend copy to destination order unless nowhere/carried.",
-    "move": "Remove existing placed copy then drop; respect carry/drop bookkeeping.",
-    "juggle": "Move both copies to own positions, changing display order.",
-    "put": "Move primary then stash property.",
-    "destroy": "Move primary to nowhere; fixed side changes only where explicitly required.",
-    "state_change": "Set property and emit matching change message."
+    "carry": "For primary, if already carried return; set place=-1, increment holdng unless BIRD. For either copy, remove that exact numeric copy ID from supplied room list, preserving remaining order; do not remove its other copy. Source assumes copy exists in that list; unsupported malformed state is a failure.",
+    "drop": "For primary only, if previously carried decrement holdng unless BIRD, assign place=where; for fixed copy assign fixed=where. For where=0 or -1 return without room insertion. Otherwise prepend copy to destination room list. Does not remove previous room occurrence or change property: caller must use move when relocation requires removal.",
+    "move": "Read primary place or fixed position for exact copy. If from!=0 and from!=-1, carry(copy,from) (including holdng changes for primary); then drop(copy,where).",
+    "juggle": "Capture both original positions, move primary to captured primary then fixed copy to captured fixed.",
+    "put": "move primary to room, then set prop=-1-pval. No extra discovery or score.",
+    "destroy": "move primary to 0; fixed side remains unless explicitly moved.",
+    "state_change": "Assign raw property, then emit object's changes[state] if nonnull/nonempty."
   },
   "transaction": {
     "intent": "one submitted action/answer; pin source revision and expected state revision",
@@ -44,5 +47,15 @@
     ],
     "failure": "Stop on unsupported branch or inconsistency; retry without duplicate mutation or random draw; do not improvise a missing mechanic.",
     "visibility": "Player gets earned observation only. Adjudicator gets applicable rules/world state. Creative GM gets sufficient semantic facts and bounded retrieval. Raw storage is irrelevant to creative authority."
+  },
+  "display_order_invariant": "Ordered room lists are authoritative for display and source target inference; positions are authoritative for AT/HERE. Do not regenerate lists from positions after a transition. Source sets MIRROR.fixed=LOC_SW at closure without inserting the fixed copy into that room's list. Direct liquid placements also bypass ordinary list and holdng mutations. Do not normalize these source exceptions.",
+  "messages": {
+    "source": "misc.c:vspeak, pspeak, rspeak, sspeak",
+    "semantic": "Resolve source message ID or object field and state index before creative rendering. null/empty source messages emit no text; preserve all nonempty clues, prompts, state-specific differences and ordered observations. Object touch=inventory; look=descriptions; hear=sounds; study=texts; change=changes. %d supplies integer, %s string, %S adds s if previous numeric argument !=1, %V version. Replace floor followed by space, period or end with ground outside except building. Exact whitespace, buffer truncation and terminal formatting are UX-only; OKEY_DOKEY uses literal formatted echo of raw utterance. Never expose data lookup or hidden solutions in player prose."
+  },
+  "boundary_contract": {
+    "state": "Persist source game fields plus phase, command cursor and pending continuation. At input boundary record ordered draws and semantic observations generated since previous accepted input. Distinguish newloc scratch from loc; it may contain a message ID or other non-room value after actor scan. Do not validate newloc as always a legal current room.",
+    "pending": "Novice, hint offer/accept (index and current loop position), reincarnation (caller and obituary index), dragon, oyster, quit, suspend/resume consent, snapshot selection; include any necessary continuation locals. No extra command turn for answer.",
+    "validation": "Structural validation must preserve source quirks: holdng is maintained counter not recomputed from all carried IDs; direct liquid changes and weightless bird are exceptions. State hashes cover room order, cursor and pending state; source comparison covers logical fields separately."
   }
 }
