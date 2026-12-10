@@ -1,0 +1,48 @@
+{
+  "original_archive": "AICCM-Pivoton-pilot-SPOILERS.zip",
+  "archive_sha256": "ec070c9f65de8adacab837cbaa8fb8fac2c0db8fc880e2c6e75f98aff9989429",
+  "archive_bytes": 13523,
+  "storage": "All eight extracted original files byte-for-byte, not the ZIP container. Git blob hashes compared to local archive members and verified at branch paths. Spoilers; not gameplay launch context.",
+  "files": [
+    {
+      "filename": "forecast.json",
+      "git_blob_sha": "55f29e2741d946351098be7ecbde3bbb5e3d0358",
+      "sha256": "f27362608acb47cd6a34f158a25bd44e5c74be1c299547821282ec6bf2f428df"
+    },
+    {
+      "filename": "qualification.json",
+      "git_blob_sha": "0c2033b1a6b0dc78299256318e69cad375a4f754",
+      "sha256": "789b3062deeead6958d15a4f6143a9703163f9e18b83a25148fa5d8f19a8bd58"
+    },
+    {
+      "filename": "transcript.txt",
+      "git_blob_sha": "1cc31633bfa552606a48a12550db43e31a144f22",
+      "sha256": "51401c5e145408a2754c01e0bc33904102499dc6caafbf936815073662489c82"
+    },
+    {
+      "filename": "pivoton-pilot.md",
+      "git_blob_sha": "d0a441604540043017fa456910ca15bf6e5a1fdc",
+      "sha256": "45fff2868bda5798b25d4b55b862308e5af6b14d0fd268ec668edacead6b2651"
+    },
+    {
+      "filename": "pivoton-forecast.json",
+      "git_blob_sha": "fe468040ec6ff56aaafc353bb324ab704555daf5",
+      "sha256": "9c9c9b6eb46d25eb93dd53d1d481ccd9e33d5f56135a99b0f972a1a793164427"
+    },
+    {
+      "filename": "pivoton-qualification.json",
+      "git_blob_sha": "c9ebce08f6f9eb8aab58dceb876bc8e4f61ab1d8",
+      "sha256": "1018299ab37fafb9e371054d75e8aaff55cd1b0d62d3bbe6d263c2ad9a6baa3a"
+    },
+    {
+      "filename": "pivoton-native.txt",
+      "git_blob_sha": "2ab4bd9f87ab499fd6b302e08062e200a7c02ce7",
+      "sha256": "458c87e4d6798e2b9d5e1d05512c38821afc105d0943445f68a437e2f798aab5"
+    },
+    {
+      "filename": "READ-ME-FIRST.md",
+      "git_blob_sha": "2ed7470dcc7ab33e462ef949c2d38f10e6f6b757",
+      "sha256": "30d050ddb1c64445a6f4353cc24f3bb75e90e98904653d424d1487d49b624341"
+    }
+  ]
+}
