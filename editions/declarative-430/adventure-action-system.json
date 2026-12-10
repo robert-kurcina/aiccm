@@ -163,8 +163,151 @@
     }
   ],
   "known_gaps": [
-    "Exact per-branch messages, phase returns, action target inference and unusual state cases require branch-by-branch verification.",
+    "Exact per-branch messages and phase returns inside the 12 action families still require source verification. Outer action dispatch, presence exceptions and verb/target routing are now explicit.",
     "Dwarf/pirate and hint algorithms remain outstanding in game outlay.",
     "No LLM-only differential test has been run. Do not launch this draft."
-  ]
+  ],
+  "command_dispatch": {
+    "source": "actions.c:action; misc.c:get_vocab_metadata",
+    "vocabulary": {
+      "order": [
+        "motions",
+        "objects",
+        "actions except PART",
+        "exact generated zzword (case insensitive)",
+        "integer (optional leading minus)",
+        "not found"
+      ],
+      "matching": "first matching record in source order; case-insensitive first five characters for ordinary vocabulary, entire word for generated magic word; short tokens are not arbitrary prefixes; blank token id=0, type=NO_WORD_TYPE; numeric token id=0,type=NUMERIC; unknown id=-1,type=NO_WORD_TYPE"
+    },
+    "entry_order": [
+      "If actions[verb].noaction then emit data message and GO_CLEAROBJ before any other checks.",
+      "If part=unknown, resolve object presence in ordered cases below; if verb!=0 then part=transitive.",
+      "If part=intransitive and raw word1 nonempty and verb!=SAY: GO_WORD2. If verb=SAY: obj=KEYS if raw word1 nonempty else NO_OBJECT (sentinel, not possession). If obj=NO_OBJECT or INTRANSITIVE use intransitive table; otherwise fall through to transitive.",
+      "If part=transitive use transitive table; if still unknown emit WHAT_DO(raw word0), GO_CHECKHINT."
+    ],
+    "object_presence": [
+      {
+        "if": "HERE(obj)",
+        "then": "accept"
+      },
+      {
+        "if": "obj=DWARF and atdwrf(loc)>0",
+        "then": "accept"
+      },
+      {
+        "if": "!closed and ((LIQUID()=obj and HERE(BOTTLE)) or LIQLOC(loc)=obj)",
+        "then": "accept"
+      },
+      {
+        "if": "obj=OIL and HERE(URN) and URN.prop != URN_EMPTY",
+        "then": "obj=URN; accept"
+      },
+      {
+        "if": "obj=PLANT and AT(PLANT2) and PLANT2.prop != PLANT_THIRSTY",
+        "then": "obj=PLANT2; accept"
+      },
+      {
+        "if": "obj=KNIFE and knfloc=loc",
+        "then": "knfloc=-1; KNIVES_VANISH; GO_CLEAROBJ"
+      },
+      {
+        "if": "obj=ROD and HERE(ROD2)",
+        "then": "obj=ROD2; accept"
+      },
+      {
+        "if": "verb FIND or INVENTORY, and word1.id EMPTY or NOT_FOUND",
+        "then": "accept"
+      },
+      {
+        "if": "otherwise",
+        "then": "NO_SEE(raw word0); GO_CLEAROBJ"
+      }
+    ],
+    "intransitive": {
+      "CARRY": "vcarry(INTRANSITIVE)",
+      "DROP": "GO_UNKNOWN",
+      "SAY": "GO_UNKNOWN",
+      "UNLOCK": "lock(INTRANSITIVE)",
+      "NOTHING": "OK_MAN; GO_CLEAROBJ",
+      "LOCK": "lock(INTRANSITIVE)",
+      "LIGHT": "light(INTRANSITIVE)",
+      "EXTINGUISH": "extinguish(INTRANSITIVE)",
+      "WAVE": "GO_UNKNOWN",
+      "TAME": "GO_UNKNOWN",
+      "GO": "default message; GO_CLEAROBJ",
+      "ATTACK": "attack with obj=INTRANSITIVE",
+      "POUR": "pour(INTRANSITIVE)",
+      "EAT": "eat(INTRANSITIVE)",
+      "DRINK": "drink(INTRANSITIVE)",
+      "RUB": "GO_UNKNOWN",
+      "THROW": "GO_UNKNOWN",
+      "QUIT": "quit",
+      "FIND": "GO_UNKNOWN",
+      "INVENTORY": "inven",
+      "FEED": "GO_UNKNOWN",
+      "FILL": "fill(INTRANSITIVE)",
+      "BLAST": "blast; GO_CLEAROBJ unless terminated",
+      "SCORE": "score(scoregame); GO_CLEAROBJ",
+      "FEE": "bigwords(word0.id)",
+      "FIE": "bigwords(word0.id)",
+      "FOE": "bigwords(word0.id)",
+      "FOO": "bigwords(word0.id)",
+      "FUM": "bigwords(word0.id)",
+      "BRIEF": "brief",
+      "READ": "read with obj=INTRANSITIVE",
+      "BREAK": "GO_UNKNOWN",
+      "WAKE": "GO_UNKNOWN",
+      "SAVE": "suspend",
+      "RESUME": "resume",
+      "FLY": "fly(INTRANSITIVE)",
+      "LISTEN": "listen",
+      "PART": "reservoir",
+      "SEED": "NUMERIC_REQUIRED; GO_TOP",
+      "WASTE": "NUMERIC_REQUIRED; GO_TOP"
+    },
+    "transitive": {
+      "CARRY": "vcarry(obj)",
+      "DROP": "discard(obj)",
+      "SAY": "say(command)",
+      "UNLOCK": "lock(obj)",
+      "NOTHING": "OK_MAN; GO_CLEAROBJ",
+      "LOCK": "lock(obj)",
+      "LIGHT": "light(obj)",
+      "EXTINGUISH": "extinguish(obj)",
+      "WAVE": "wave(obj)",
+      "TAME": "default message; GO_CLEAROBJ",
+      "GO": "default message; GO_CLEAROBJ",
+      "ATTACK": "attack(command)",
+      "POUR": "pour(obj)",
+      "EAT": "eat(obj)",
+      "DRINK": "drink(obj)",
+      "RUB": "rub(obj)",
+      "THROW": "throwit(command)",
+      "QUIT": "default message; GO_CLEAROBJ",
+      "FIND": "find(obj)",
+      "INVENTORY": "find(obj)",
+      "FEED": "feed(obj)",
+      "FILL": "fill(obj)",
+      "BLAST": "blast; GO_CLEAROBJ unless terminated",
+      "SCORE": "default message; GO_CLEAROBJ",
+      "FEE": "default message; GO_CLEAROBJ",
+      "FIE": "default message; GO_CLEAROBJ",
+      "FOE": "default message; GO_CLEAROBJ",
+      "FOO": "default message; GO_CLEAROBJ",
+      "FUM": "default message; GO_CLEAROBJ",
+      "BRIEF": "default message; GO_CLEAROBJ",
+      "READ": "read(command)",
+      "BREAK": "vbreak(obj)",
+      "WAKE": "wake(obj)",
+      "SAVE": "default message; GO_CLEAROBJ",
+      "RESUME": "default message; GO_CLEAROBJ",
+      "FLY": "fly(obj)",
+      "LISTEN": "default message; GO_CLEAROBJ",
+      "PART": "reservoir",
+      "SEED": "seed(raw word1)",
+      "WASTE": "waste(integer raw word1)"
+    },
+    "unknown_unhandled": "Source BUG is an execution fault, not an invitation to adjudicate inventively."
+  }
 }
