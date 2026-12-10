@@ -80,7 +80,8 @@
       "formula": [
         "For each treasure with inventory text: add 2 if property neither notfound nor stashed; add k-2 if place=LOC_BUILDING and property=0; k=12 before CHEST,14 CHEST,16 after CHEST.",
         "Add (3-numdie)*10; 4 only endgame (not scoregame/quitgame); 25 if dflag nonzero; 25 if closng; if closed add bonus none=10,splatter=25,defeat=30,victory=45; add 1 if MAGAZINE at LOC_WITTSEND; add 2.",
-        "Subtract used hint penalties, 5 if novice, 10 if clshnt, trnluz and saved. Max 430. No automatic victory on treasure collection; final mode and class from source thresholds."
+        "Subtract used hint penalties, 5 if novice, 10 if clshnt, trnluz and saved. Max 430. No automatic victory on treasure collection; final mode and class from source thresholds.",
+        "For scoregame emit GARNERED_POINTS(score,maximum,turns,turns), then return score. For terminal mode if score+trnluz+1>=maximum and trnluz!=0 emit TOOK_LONG; if score+saved+1>=maximum and saved!=0 emit WITHOUT_SUSPENDS; then TOTAL_SCORE(score,maximum,turns,turns). Iterate class indices 1..last, first threshold>=score: emit class message, then NEXT_HIGHER(threshold+1-score, same value) unless last class, which emits NO_HIGHER. If none match emit OFF_SCALE. Mark terminal only for quitgame/endgame; do not auto-complete at max score."
       ]
     },
     {
