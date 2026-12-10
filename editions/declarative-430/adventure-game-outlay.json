@@ -34,18 +34,19 @@
       "id": "G02",
       "source": "main.c:do_move, do_command, closecheck",
       "steps": [
-        "At movement boundary prevent outside destination during closng (not nowhere); first attempt sets clock2=15 and panic=true. Seen dwarf whose oldloc is proposed destination blocks actual move if origin not forced or NOARRR.",
-        "Set loc=newloc; update dwarves; handle death for attack or nowhere; if not forced and current dark and wzdark draw PCT(35), death on success. Then use exact command_machine P01–P09; do not merge phase-specific turns, closecheck, move or description events.",
-        "Describe location; Y2 draws PCT(25) even before testing !closng. Forced location moves HERE immediately; otherwise list objects. Before input preserve wzdark, expire knife elsewhere, run hints. Shift foobar positive->negative else zero per submitted command; increment turns; preprocess; run closecheck before dispatch. On closure interrupt pending command. Distinguish action phase returns GO_TOP, GO_CLEAROBJ, GO_MOVE, GO_TERMINATE, GO_WORD2, GO_UNKNOWN, GO_CHECKHINT, GO_DWARFWAKE; complete nested phase table and test before admission."
+        "If OUTSIDE(newloc) and newloc!=0 and closng: EXIT_CLOSED, newloc=loc; if !panic clock2=15; panic=true. If newloc!=loc and !FORCED(loc) and !NOARRR(loc), scan ordinary dwarves 1..5; first seen with oldloc=newloc blocks: newloc=loc, DWARF_BLOCK, stop scan.",
+        "Set loc=newloc. Run G08; if it returns false call G06, then continue after return (not an automatic outer-loop restart). If loc=NOWHERE call G06. If !FORCED(loc) and IS_DARK_HERE and wzdark, draw PCT(35); on true emit PIT_FALL, oldlc2=loc, call G06 and return false from do_move even if reincarnated. Else return true. Do not run describe or input phases inside this routine."
       ]
     },
     {
       "id": "G03",
       "source": "main.c:playermove; make_dungeon.py:buildtravel",
       "steps": [
-        "Set newloc=current. NUL returns. BACK uses oldloc or oldlc2 if oldloc forced, updates history, disallows NOBACK and requires actual goto (or via forced) then processes its motion normally. LOOK clears wzdark, resets abbreviation and increments detail; CAVE emits contextual source message. Other motion shifts oldloc/oldlc2.",
-        "Expand travel rows in YAML order, verbs in row order mapped to motion IDs as generator does; empty verbs mean HERE. Match first motion or HERE. Evaluate condition: unconditional; pct draws; nodwarves player draws PCT(100); carry; with; not property. If failure skip adjacent entries equal in condition and destination, then test next distinct entry regardless of verb. Goto sets newloc, speak emits and stays.",
-        "Special 1 Plover/Alcove: allow empty hands or emerald only, else stay. Special 2 drop emerald then skip to next distinct travel entry. Special 3 troll crossing: PAIDONCE resets unpaid and restores troll/block; otherwise cross to other original troll location; UNPAID becomes PAIDONCE; carrying bear wrecks bridge, troll gone, bear dead and fixed at destination, death."
+        "Use derived_tables travel_rows and tkey, 1-based actual row index (row 0 sentinel). Set newloc=loc; missing tkey is source fault even for NUL. NUL returns. BACK: target=oldloc, substitute oldlc2 if FORCED(target); oldlc2=oldloc then oldloc=loc. NOBACK -> TWIST_TURN, target=loc -> FORGOT_PATH. Scan current rows for first dest_goto directly to target; otherwise retain LAST goto to forced location whose first travel row destval=target. If neither NOT_CONNECTED; else use selected motion and restart ordinary matching at tkey[loc]. LOOK: NO_MORE_DETAIL if detail<3; ++detail, wzdark=false, current abbrev=0; return. CAVE: FOLLOW_STREAM if OUTSIDE(loc) and loc!=LOC_GRATE else NEED_DETAIL; return. For other motions shift oldlc2=oldloc, oldloc=loc.",
+        "Scan current rows from tkey[loc] to stop for first motion=HERE or requested motion. No match: BAD_DIRECTION for compass/up/down, UNSURE_FACING for forward/left/right, NO_INOUT_HERE for outside/inside, NOTHING_HAPPENS for XYZZY/PLUGH, WHICH_WAY for CRAWL, otherwise CANT_APPLY. Keep newloc=loc. Conditions: cond_goto/cond_pct succeeds if arg1=0 else PCT(arg1) (including 100 draws for nodwarves); cond_carry succeeds TOTING(arg1); cond_with succeeds TOTING or AT(arg1); cond_not succeeds raw prop(arg1)!=arg2. Do not decode stashed props for travel.",
+        "On condition failure skip all consecutive rows equal in condition type, arg1, arg2, destination type and destination value; motion/nodwarves do not enter equality. If stop encountered without alternative, source fault. Evaluate next distinct row regardless of motion. For eligible row set newloc=destination numeric value; dest_goto return; dest_speak emit message ID=newloc, set newloc=loc, return. dest_special applies below.",
+        "Special 1: newloc=ALCOVE if loc=PLOVER else PLOVER; if holdng>1 or holdng=1 and !TOTING(EMERALD), newloc=loc, MUST_DROP. Return. Special 2: drop EMERALD here and skip identical entries exactly as condition failure, resume evaluation without matching motion again.",
+        "Special 3: if TROLL_PAIDONCE emit troll look PAIDONCE; set UNPAID; destroy primary TROLL2 and move its fixed copy to IS_FREE; move TROLL primary/fixed to original endpoints, juggle CHASM, newloc=loc; return. Else newloc=original TROLL plac+fixd-loc; if UNPAID set PAIDONCE; if not carrying bear return. Else state_change(CHASM,BRIDGE_WRECKED), TROLL.prop=TROLL_GONE; drop BEAR at newloc, set BEAR.fixed=IS_FIXED and prop=BEAR_DEAD; oldlc2=newloc; call G06 immediately, then return. Source fault for other special codes."
       ]
     },
     {
@@ -60,16 +61,17 @@
       "id": "G05",
       "source": "main.c:lampcheck, closecheck",
       "steps": [
-        "Turn penalty at each source threshold+1. If tally=0 and deep except Y2, decrement clock1. At zero close grate, remove bridge, clear dwarf locations/seen, replace troll with TROLL2, remove living bear, reset chain and axe free; clock1=-1, closng=true; do not run lampcheck on this boundary.",
-        "When clock1<0 decrement clock2. At zero put BOTTLE empty, PLANT thirsty, OYSTER found, LAMP dark, ROD found, DWARF found stashed in LOC_NE; move GRATE and SIGN to LOC_SW; SIGN ENDGAME_SIGN; stash SNAKE chased, BIRD caged, CAGE, ROD2, PILLOW in LOC_SW. Stash MIRROR in LOC_NE and fixed LOC_SW. Destroy carried objects; loc/oldloc/newloc NE, closed=true. Preserve exact stash encoding and source cave phase logic.",
-        "Otherwise if lamp bright decrement limit. At <=30 replace with local fresh battery if lamp here: set battery dead, +2500, clear lmwarn. Otherwise if lamp here and warning not given, set warning and choose source message by battery state/location. At exactly zero set limit=-1, lamp dark; warn if lamp here."
+        "Every invocation scan all turn thresholds in order; if turns=threshold+1 add point_loss to trnluz and emit message (no separate once-only flag). If tally=0 and INDEEP(loc) and loc!=Y2 decrement clock1, even after it is negative.",
+        "If clock1=0: GRATE_CLOSED, FISSURE UNBRIDGED; all 6 dwarves seen=false and loc=0 (oldloc unchanged); DESTROY(TROLL), move fixed troll copy to IS_FREE, move both TROLL2 copies to original troll endpoints, juggle CHASM. If bear not dead DESTROY(BEAR). CHAIN.prop=CHAIN_HEAP and fixed=IS_FREE; AXE.prop=AXE_HERE and fixed=IS_FREE. CAVE_CLOSING; clock1=-1, closng=true. Return game.closed immediately; no lampcheck.",
+        "Else if clock1<0 decrement clock2. If clock2=0: put BOTTLE empty, PLANT thirsty, OYSTER found, LAMP dark, ROD found, DWARF found, in this order in LOC_NE; set loc/oldloc/newloc=LOC_NE. Move GRATE primary to LOC_SW, move SIGN primary to LOC_SW and set ENDGAME_SIGN; put SNAKE chased, BIRD caged, CAGE found, ROD2 found, PILLOW found in LOC_SW in order. Put MIRROR found in LOC_NE and assign MIRROR.fixed=LOC_SW directly (no fixed-copy insertion into room order). For IDs 1..NOBJECTS-1 destroy if carried. CAVE_CLOSED; closed=true; return true, interrupt pending command.",
+        "Else lampcheck: if LAMP.prop=BRIGHT decrement limit. If limit<=30 and HERE(BATTERY) and FRESH_BATTERIES and HERE(LAMP), emit REPLACE_BATTERIES, set DEAD_BATTERIES, add 2500, lmwarn=false; do not drop battery. Else if limit<=30 and !lmwarn and HERE(LAMP), lmwarn=true; emit MISSING_BATTERIES if DEAD_BATTERIES, else LAMP_DIM if battery nowhere, else GET_BATTERIES. Then if limit=0 set limit=-1 and lamp dark, emit LAMP_OUT if HERE(LAMP). Return false."
       ]
     },
     {
       "id": "G06",
       "source": "main.c:croak",
       "steps": [
-        "Get obituary indexed by numdie then increment. During closing terminate endgame without resurrection. Otherwise ask consent; refusal or third death ends. On acceptance remove WATER/OIL placements, turn off carried lamp; drop all carried objects in reverse ID at oldlc2 except lamp at LOC_START; loc/oldloc/newloc=LOC_BUILDING."
+        "Capture obituary query/yes_response indexed by preincrement numdie, then increment numdie. If closng emit DEATH_CLOSING and terminate(endgame), no question. Otherwise ask yes_or_no(query,yes_response,OK_MAN), including on third death; if no or numdie=3 terminate(endgame). On acceptance clear WATER/OIL primary placements directly to nowhere (bottle property unchanged); if lamp carried set dark. For object IDs NOBJECTS-1 down to 1 drop carried object at oldlc2 except lamp at LOC_START. Set oldloc=loc=newloc=LOC_BUILDING; return to actual calling continuation."
       ]
     },
     {
@@ -85,35 +87,32 @@
       "id": "G08",
       "source": "main.c:dwarfmove",
       "steps": [
-        "If loc nowhere, forced, or newloc NOARRR, return alive without actor update. If dflag=0 and deep set 1; return. If dflag=1: return unless deep and not (PCT(95) and (!NOBACK or PCT(85))); on activation dflag=2; twice select dwarf 1+randrange(5), then if PCT(50) set that dwarf loc=0; for dwarves 1..5 at player loc move to LOC_NUGGET, set oldloc=loc; emit DWARF_RAN, drop axe here; return.",
-        "For dflag>=2 reset dtotal, attack count, hit count. Iterate actors 1..6 in order; skip loc0. From actor's current ordered expanded travel entries, select goto destinations that are deep, not actor oldloc, not immediately duplicate previous accepted destination, not current loc, not forced, not nodwarves; pirate excludes NOARRR; source candidate cap 19. Ignore travel conditions for wandering other than nodwarves. If no candidates use oldloc as sole fallback. Draw 1+randrange(candidate_count) even with one candidate. Preserve source mutation of newloc during scanning. Set actor oldloc=current, loc=selected; seen=(previous seen and player deep) or actor loc/oldloc equals player loc. If seen set actor loc=player loc; pirate invokes G09 and skips attacks.",
-        "Each seen ordinary dwarf increments dtotal; if oldloc=loc then attack++, set knfloc=player loc if >=0 and draw randrange(1000)<95*(dflag-2) to count hit. Emit dwarf count if nonzero. If attacks, change dflag 2->3 after all draws and emit attack/hit messages. Any hit sets oldlc2=player loc and causes death."
+        "If loc=NOWHERE, FORCED(loc) or NOARRR(newloc), return true unchanged. If dflag=0: set 1 if deep, return true. If dflag=1: return true if !deep or (PCT(95) and (!NOBACK(loc) or PCT(85))) using short-circuit order. Else dflag=2; twice choose 1+randrange(5), then PCT(50) to set chosen actor loc=0; ordinary actor IDs 1..5: if actor loc=player loc set LOC_NUGGET; oldloc=loc. DWARF_RAN, drop AXE at player loc, return true.",
+        "Reset dtotal=attack=stick=0. Iterate actors 1..6; skip loc0. Scan from actor tkey to stop, including every repeated motion row. Set global newloc=destination numeric value BEFORE every filter, including non-goto. Accept only dest_goto, deep, not actor.oldloc, not immediately duplicate previous accepted destination, candidate count<19, not actor.loc, not forced, not (pirate and NOARRR), not nodwarves. No condition/RNG evaluation for candidates. If no candidates use actor.oldloc as sole candidate; draw 1+randrange(count) even if one. Set actor.oldloc=actor.loc, actor.loc=selected; actor.seen=(previous seen and INDEEP(player loc)) or actor.loc=player loc or actor.oldloc=player loc. If not seen continue; else actor.loc=player loc; call G09 for pirate only, skip normal attack for it.",
+        "Ordinary seen dwarf increments dtotal; if oldloc=loc increment attack, if knfloc>=0 set knfloc=player loc, draw randrange(1000)<95*(dflag-2) to increment stick. If dtotal=0 return true; emit DWARF_SINGLE or DWARF_PACK(dtotal); if attack=0 return true. If dflag=2 set 3 AFTER draws. If attack>1 emit THROWN_KNIVES(attack), then MULTIPLE_HITS(stick) if stick>1, ONE_HIT if stick=1, NONE_HIT if zero. Else KNIFE_THROWN then GETS_YOU or MISSES_YOU. If stick=0 return true; otherwise oldlc2=loc, return false. Preserve global newloc scratch mutation; don't replace it with the player location."
       ]
     },
     {
       "id": "G09",
       "source": "main.c:spotted_by_pirate",
       "steps": [
-        "Pirate ignores player at chest loc or if chest already discovered. Count treasures carried or here; exclude PYRAMID at original pyramid or emerald rooms. Any carried eligible treasure triggers robbery and chest relocation. If tally=1, no eligible nearby treasures, chest nowhere and bright lamp here, force spotted/chest relocation.",
-        "Relocate CHEST to chloc and MESSAG to chloc2 before theft, pirate loc/oldloc=chloc, seen=false. Otherwise if pirate moved draw PCT(20) for rustling. If robbery, for eligible treasures in source ID order, carry local free treasures then drop all carried eligible treasures at chloc. Never fabricate theft or reveal hidden location to player."
+        "Only called for seen pirate; returns true (skip attack) even if no effects. If loc=chloc or CHEST.prop!=-1 return. Scan treasure IDs in ascending order; exclude PYRAMID at original PYRAMID or EMERALD rooms. Increment snarfed if TOTING or HERE; if TOTING set movechest=robplayer=true. If tally=1 and snarfed=0 and CHEST.place=NOWHERE and HERE(LAMP) and LAMP_BRIGHT emit PIRATE_SPOTTED, set movechest=true.",
+        "If movechest: move CHEST to chloc, MESSAG to chloc2, pirate loc=oldloc=chloc, seen=false. Else if pirate.oldloc!=pirate.loc draw PCT(20); if true PIRATE_RUSTLES. If robplayer emit PIRATE_POUNCES; scan eligible treasures in same order, if AT and fixed=IS_FREE carry from loc, if TOTING drop at chloc. Return true."
       ]
     },
     {
       "id": "G10",
       "source": "main.c:checkhints",
       "steps": [
-        "Only enter if current condition bitmask >= conds. Iterate hints in source order, skip used. If no hint bit, lc=-1; increment lc. If lc below configured turns, continue. Apply eligibility below, preserving early return and reset distinctions.",
-        "CAVE: grate closed and keys not here else reset and return. BIRD: bird at current, rod carried, oldobj=BIRD else return without reset. SNAKE: snake here and bird not here else reset and return. MAZE: current, oldloc, oldlc2 object lists empty and holdng>1 else reset and return. DARK: emerald discovered and pyramid not found else reset and return. WITT: unconditional. CLIFF/URN: dflag=0 else reset and return. WOODS: all three object lists empty else return without reset. OGRE: if atdwrf<0 reset and return; if ogre here and atdwrf=0 eligible, else return. JADE: tally=1 and jade stashed/notfound else reset and return.",
-        "Eligible: reset lc=0. Ask hint question; no returns. Yes reveals price and asks acceptance; if yes mark used, reveal hint, increase limit by 30*penalty if limit>30. Neither answer increments source turns. Keep pending prompt across context changes."
+        "If conditions[loc]<conds return. Loop hint indices 0..9 in order, skipping used; if no bit index+1+HBASE set lc=-1; ++lc; if lc<turns threshold continue. Eligibility: 0 cave: GRATE_CLOSED and !HERE(KEYS); 1 bird: BIRD.place=loc, TOTING(ROD), oldobj=BIRD; 2 snake: HERE(SNAKE) and !HERE(BIRD); 3 maze: all three location object lists empty and holdng>1; 4 dark: EMERALD.prop!=-1 and PYRAMID.prop=-1; 5 witt: always; 6 cliff/urn: dflag=0; 7 woods: all three room object lists empty; 8 ogre: atdwrf(loc)<0 reset and return, else eligible HERE(OGRE) and atdwrf=0; 9 jade: tally=1 and JADE.prop<0. On ineligible return immediately, resetting lc=0 except indices 1,7,8 (for 8 reset only if atdwrf<0).",
+        "Eligible: lc=0. Ask offer with authored question, yes reply NO_MESSAGE and no OK_MAN. No returns from entire checkhints. Yes emit HINT_COST(penalty,penalty), ask WANT_HINT, yes emits authored hint, no OK_MAN; assign used=answer, if used and limit>30 add 30*penalty. Continue loop at next index whether acceptance yes or no. Answers consume no turns. Keep loop index and continuation in pending state."
       ]
     }
   ],
   "unqualified": [
-    "Exact closure/endgame stash behavior",
-    "Action branch effects and output order",
-    "Differential replay and fresh-context test",
-    "Dwarf/pirate and hint translations drafted but require exact source-order candidate, early-return and boundary replay review",
-    "Command-machine P01–P09 transcribed from source; independent LLM phase replay not yet verified."
+    "Source-to-configuration transcription audited for core travel/actor/hint/closure helpers; actual rule execution differential replay remains pending.",
+    "Full independent LLM state and outcome replay, including fresh-context recovery, remains pending.",
+    "Source message interpolation, save/resume logical adaptation and all action-branch effects need replay qualification."
   ],
   "command_machine": {
     "source": [
