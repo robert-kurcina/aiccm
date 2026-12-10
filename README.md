@@ -1,5 +1,7 @@
 # AICCM — Colossal Cave Adventure
 
+**In development:** [Declarative 430-point edition](editions/declarative-430/README.md). This is the source-parity path for an LLM as game engine; not a C runtime wrapper. The draft is not yet admitted for play. The remainder describes preserved AICCM 2.1.
+
 A chat-playable, source-derived adventure for ChatGPT, Qwen and other LLMs. The configuration reconstructs the March 31, 1977 Adventure source. AICCM 2.1 adds an explicit five-treasure, 100-point completion objective; this is not the later historical 350- or 430-point edition.
 
 ## Play in a chat interface

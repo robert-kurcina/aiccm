@@ -1,0 +1,429 @@
+{
+  "edition": "Open Adventure 1.22",
+  "qualification": "draft_not_admitted",
+  "source": "actions.c; main.c:preprocess_command; misc.c:get_vocab_metadata",
+  "dispatch": {
+    "precedence": "Motion then object then action (PART placeholder excluded), actual generated magic word, numeric, unknown. Source noaction entries emit data message. Source command phases and exact ambiguity/target selection must be reviewed before admission.",
+    "presence": "Transitive object normally HERE; exceptions dwarf present, liquid source or local bottle, oil in urn, grown PLANT2, knife disappearance, ROD2 alias and FIND/INVENTORY. Preserve source command preprocessing (object-verb reorder, ENTER WATER, GRATE routes, WATER/OIL PLANT/DOOR, CAGE BIRD) and phase-specific cost.",
+    "default": "Use data-defined default message where source does; unsupported or incomplete translation is a qualification failure, not license to invent."
+  },
+  "rules": [
+    {
+      "id": "A01",
+      "verbs": [
+        "CARRY"
+      ],
+      "source": "vcarry",
+      "ordered_rules": [
+        {
+          "if": "obj=INTRANSITIVE",
+          "then": "If local ordered object list empty, has more than one entry, or atdwrf(loc)>0, return GO_UNKNOWN. Otherwise obj=sole entry's actual numeric copy ID."
+        },
+        {
+          "if": "TOTING(obj)",
+          "then": "Emit verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=MESSAG",
+          "then": "REMOVE_MESSAGE; DESTROY(MESSAG); GO_CLEAROBJ."
+        },
+        {
+          "if": "obj.fixed!=IS_FREE",
+          "then": "Emit PLANT: DEEP_ROOTS if thirsty or stashed else YOU_JOKING; BEAR: BEAR_CHAINED if SITTING_BEAR else YOU_JOKING; CHAIN: STILL_LOCKED if bear not UNTAMED_BEAR else YOU_JOKING; RUG: RUG_HOVERS if RUG_HOVER else YOU_JOKING; URN: URN_NOBUDGE; CAVITY: DOUGHNUT_HOLES; BLOOD: FEW_DROPS; SIGN: HAND_PASSTHROUGH; other: YOU_JOKING. GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=WATER or OIL",
+          "then": "If !HERE(BOTTLE) or LIQUID()!=obj: if bottle not carried emit NO_CONTAINER; else if BOTTLE.prop=EMPTY_BOTTLE return fill(verb,BOTTLE); else BOTTLE_FULL. GO_CLEAROBJ unless delegated. Otherwise obj=BOTTLE, continue."
+        },
+        {
+          "if": "holdng>=7",
+          "then": "CARRY_LIMIT; GO_CLEAROBJ (test before caging or co-carrying)."
+        },
+        {
+          "if": "obj=BIRD and BIRD.prop!=BIRD_CAGED and not stashed",
+          "then": "If BIRD_FOREST_UNCAGED: destroy bird, BIRD_CRAP, GO_CLEAROBJ. If cage not carried: CANNOT_CARRY, GO_CLEAROBJ. If rod carried: BIRD_EVADES, GO_CLEAROBJ. Else BIRD.prop=BIRD_CAGED."
+        },
+        {
+          "if": "obj BIRD or CAGE and OBJECT_STATE_EQUALS(BIRD,BIRD_CAGED)",
+          "then": "carry(BIRD+CAGE-obj,loc), then continue."
+        },
+        {
+          "if": "otherwise/fallthrough",
+          "then": "carry(obj,loc). If bottle with liquid, set that liquid.place=CARRIED directly (no carry bookkeeping). If gemstone and prop!=STATE_FOUND, set gemstone found and cavity empty. OK_MAN; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
+    },
+    {
+      "id": "A02",
+      "verbs": [
+        "DROP"
+      ],
+      "source": "discard",
+      "ordered_rules": [
+        {
+          "if": "obj=ROD and !TOTING(ROD) and TOTING(ROD2)",
+          "then": "obj=ROD2; continue."
+        },
+        {
+          "if": "!TOTING(obj)",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "GSTONE(obj) and AT(CAVITY) and CAVITY.prop!=CAVITY_FULL",
+          "then": "GEM_FITS; obj.prop=STATE_IN_CAVITY; cavity full. If HERE(RUG) and ((EMERALD and rug not HOVER) or (RUBY and rug HOVER)): emit RUBY:RUG_SETTLES, otherwise rug carried:RUG_WIGGLES, else RUG_RISES. If rug not carried or obj RUBY, toggle rug property HOVER/FLOOR; move fixed copy to original sapphire location if hovering else numeric RUG_FLOOR (0). Drop gemstone here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=COINS and HERE(VEND)",
+          "then": "Destroy COINS; drop BATTERY here; emit BATTERY look FRESH_BATTERIES (does not explicitly reset property); GO_CLEAROBJ."
+        },
+        {
+          "if": "LIQUID()=obj",
+          "then": "obj=BOTTLE; continue."
+        },
+        {
+          "if": "obj=BOTTLE and LIQUID()!=NO_OBJECT",
+          "then": "Set liquid.place=LOC_NOWHERE directly; continue."
+        },
+        {
+          "if": "obj=BEAR and AT(TROLL)",
+          "then": "state_change(TROLL,TROLL_GONE); move both TROLL copies to nowhere/free; move TROLL2 copies to original TROLL endpoints; juggle CHASM; drop bear here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=VASE and loc!=original PILLOW placement",
+          "then": "state_change(VASE,VASE_WHOLE if AT(PILLOW) else VASE_DROPPED); if not whole set fixed=IS_FIXED; drop here; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CAGE and BIRD.prop=BIRD_CAGED",
+          "then": "drop(BIRD,loc); continue to ordinary drop."
+        },
+        {
+          "if": "obj=BIRD",
+          "then": "If AT(DRAGON) and DRAGON_BARS: BIRD_BURNT; DESTROY(BIRD); GO_CLEAROBJ. Else if HERE(SNAKE): BIRD_ATTACKS; if closed return GO_DWARFWAKE; otherwise DESTROY(SNAKE); snake.prop=SNAKE_CHASED. Else OK_MAN. Set bird.prop BIRD_FOREST_UNCAGED if FOREST(loc), otherwise BIRD_UNCAGED; drop here; GO_CLEAROBJ."
+        },
+        {
+          "if": "otherwise/fallthrough",
+          "then": "OK_MAN then drop(obj,loc); GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
+    },
+    {
+      "id": "A03",
+      "verbs": [
+        "UNLOCK",
+        "LOCK"
+      ],
+      "source": "lock; chain",
+      "ordered_cases": [
+        "Infer CLAM, OYSTER, DOOR, GRATE, CHAIN in source order with last present winning. Keys required for chain/grate. Grate during closing refuses and starts panic; otherwise set open/closed.",
+        "Chain unlock: untamed bear blocks, already heap refuses, otherwise heap/free, bear contented/free unless dead. Lock requires heap and original chain site, drops carried chain and fixes it. Clam opening requires not carried and carried trident; replace clam with oyster, pearl in culdesac. Oyster similar without pearl. Door message based on rust; cage no lock; keys refusal."
+      ]
+    },
+    {
+      "id": "A04",
+      "verbs": [
+        "LIGHT",
+        "EXTINGUISH"
+      ],
+      "source": "light; extinguish",
+      "ordered_rules": [
+        {
+          "if": "LIGHT and obj=INTRANSITIVE",
+          "then": "Count HERE(LAMP) with LAMP_DARK and limit>=0, HERE(URN) with URN_DARK; if exactly one select it else GO_UNKNOWN."
+        },
+        {
+          "if": "LIGHT URN",
+          "then": "state_change(URN,URN_EMPTY if empty else URN_LIT); GO_CLEAROBJ."
+        },
+        {
+          "if": "LIGHT LAMP",
+          "then": "If limit<0 emit LAMP_OUT, GO_CLEAROBJ. Else state_change(LAMP,LAMP_BRIGHT); if wzdark GO_TOP else GO_CLEAROBJ."
+        },
+        {
+          "if": "LIGHT other",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH and obj=INTRANSITIVE",
+          "then": "If local bright lamp choose LAMP; if local lit urn choose URN overriding lamp. If neither GO_UNKNOWN."
+        },
+        {
+          "if": "EXTINGUISH URN",
+          "then": "If not empty state_change(URN,URN_DARK), else emit URN change text URN_DARK without changing state; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH LAMP",
+          "then": "state_change(LAMP,LAMP_DARK); emit PITCH_DARK only if IS_DARK_HERE; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH DRAGON or VOLCANO",
+          "then": "BEYOND_POWER; GO_CLEAROBJ."
+        },
+        {
+          "if": "EXTINGUISH other",
+          "then": "Verb default; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; not yet independently replay qualified."
+    },
+    {
+      "id": "A05",
+      "verbs": [
+        "ATTACK",
+        "THROW"
+      ],
+      "source": "attack; throwit",
+      "ordered_cases": [
+        "Infer one hostile target (dwarf/snake/live dragon/troll/ogre/untamed bear) else low priority bird/vend/clam when allowed; ambiguous asks. Bird killed unless closed; vending state toggles; bear response by state. Attack live dragon asks bare-hands consent; yes kills dragon, frees rug, moves dragon/rug and objects from original dragon locations to LOC_SECRET5, adds blood, moves player there; no return GO_MOVE. Ogre attack with dwarf present destroys ogre and sends local dwarves to LOC_LONGWEST, unseen. Other attacks source refusals; attack closed dwarf wakes them.",
+        "Throw requires carried object. Treasure at troll pays toll and is lost, troll replaced. Food at bear delegates FEED. Nonaxe delegates DROP. Axe with dwarf draws randrange(7)<dflag dodge else remove first local dwarf and increment dkill; drop axe then GO_MOVE. Without dwarf: dragon/troll/ogre deflect, untamed bear fixes axe lost; otherwise infer attack excluding bird/vend."
+      ]
+    },
+    {
+      "id": "A06",
+      "verbs": [
+        "FEED",
+        "EAT",
+        "DRINK"
+      ],
+      "source": "feed; eat; drink",
+      "ordered_cases": [
+        "Feed snake consumes nearby bird unless closed; feed dwarf if food present increases dflag by 2; untamed bear with food consumes food, frees axe and becomes sitting bear. Other feed responses per target. EAT food destroys food, other targets source refusals. DRINK blood destroys blood, dragon bloodless, blooded=true; water in local bottle empties it; otherwise source stream/default handling."
+      ]
+    },
+    {
+      "id": "A07",
+      "verbs": [
+        "FILL",
+        "POUR"
+      ],
+      "source": "fill; pour",
+      "ordered_cases": [
+        "Fill carried vase at liquid shatters/fixes/drops. Fill empty urn from local bottle: water empties bottle without filling urn; oil sets urn dark, empties bottle. Fill bottle requires empty bottle, available local liquid and no interfering filled urn; carried bottle liquid carried. Pour requires carried liquid; bottle/implicit selects contents; empty urn delegates FILL; otherwise empty bottle and remove liquid. Door oil unrusts/water rusts; plant water cycles 3 properties and mirrors PLANT2 then GO_MOVE; oil leaves shake; otherwise ground wet."
+      ]
+    },
+    {
+      "id": "A08",
+      "verbs": [
+        "WAVE",
+        "RUB",
+        "FLY"
+      ],
+      "source": "wave; rub; fly",
+      "ordered_cases": [
+        "WAVE carried ROD only with bird or nonclosing fissure. Uncaged bird at original steps plus unseen jade reveals jade, decreases tally; closed bird interaction wakes dwarves; otherwise fissure bridge toggled if valid. RUB lit urn destroys it, places amber found-in-rock and cavity, decrements tally. FLY hovering rug at CLIFF/LEDGE moves to other and shifts history; else refusal."
+      ]
+    },
+    {
+      "id": "A09",
+      "verbs": [
+        "SAY",
+        "FEE",
+        "FIE",
+        "FOE",
+        "FOO",
+        "FUM",
+        "PART"
+      ],
+      "source": "say; bigwords; reservoir",
+      "ordered_cases": [
+        "SAY XYZZY/PLUGH/PLOVER dispatch motion; SAY recognized magic action dispatch. FEE FIE FOE FOO exact consecutive sequence (foobar sign changes per input); wrong resets, FUM not success. Successful FOO returns eggs to original giant room, special troll recovery if eggs/troll nowhere/unpaid. PART generated word toggles reservoir if at either side or bottom; at bottom set newloc nowhere with death pending."
+      ]
+    },
+    {
+      "id": "A10",
+      "verbs": [
+        "READ",
+        "LISTEN",
+        "FIND",
+        "INVENTORY",
+        "BRIEF",
+        "SCORE"
+      ],
+      "source": "read; listen; find; inven; brief; score",
+      "ordered_cases": [
+        "READ infer one local nonstashed readable object if lit; oyster special when carried and closed, consent for 10-point clue; otherwise source state-specific text. LISTEN location sound then eligible object sounds in ID order, bird sound offset by blooded, generated word interpolation and source terminal bird destruction. FIND only local/carry/liquid/dwarf, closed cave nearby response, no omniscience. INVENTORY no object lists carried except bear special, object uses FIND. BRIEF changes abbnum/detail; SCORE scoregame."
+      ],
+      "inventory_detail": {
+        "order": "Loop object IDs 1..NOBJECTS-1 excluding BEAR and noncarried. Before first carried object emit NOW_HOLDING, then touch text for each. If bear carried emit TAME_BEAR; if no ordinary carried objects emit NO_CARRY even if bear present. GO_CLEAROBJ. With an object route to FIND via dispatch."
+      }
+    },
+    {
+      "id": "A11",
+      "verbs": [
+        "BREAK",
+        "WAKE",
+        "BLAST",
+        "QUIT"
+      ],
+      "source": "vbreak; wake; blast; quit",
+      "ordered_cases": [
+        "BREAK closed mirror wakes dwarves, vase whole broken fixed and dropped if carried. WAKE closed dwarf terminates with dwarf wake. BLAST only closed with ROD2 not notfound; HERE rod2 gives splatter, else NE defeat, else victory; endgame termination. QUIT requires confirmation, quitgame scoring."
+      ]
+    },
+    {
+      "id": "A12",
+      "verbs": [
+        "SAVE",
+        "RESUME",
+        "SEED",
+        "WASTE",
+        "NOTHING",
+        "TAME",
+        "GO"
+      ],
+      "source": "saveresume.c; actions.c:action, seed, waste",
+      "ordered_cases": [
+        "SAVE/RESUME semantic policy from game outlay; fixture SEED reseeds and decrements turns; WASTE reduces lamp limit; NOTHING acknowledges; TAME/GO use source defaults. Preserve source transitive/intransitive dispatch and data-defined noaction responses."
+      ]
+    }
+  ],
+  "known_gaps": [
+    "Outer action dispatch and source branch transcriptions for A01 carry, A02 drop and A04 light/extinguish are explicit. A03 and A05–A12 still need equivalent exact branch/message/phase review; no action family has independent replay qualification.",
+    "Dwarf/pirate and hint algorithms remain outstanding in game outlay.",
+    "No LLM-only differential test has been run. Do not launch this draft."
+  ],
+  "command_dispatch": {
+    "source": "actions.c:action; misc.c:get_vocab_metadata",
+    "vocabulary": {
+      "order": [
+        "motions",
+        "objects",
+        "actions except PART",
+        "exact generated zzword (case insensitive)",
+        "integer (optional leading minus)",
+        "not found"
+      ],
+      "matching": "first matching record in source order; case-insensitive first five characters for ordinary vocabulary, entire word for generated magic word; short tokens are not arbitrary prefixes; blank token id=0, type=NO_WORD_TYPE; numeric token id=0,type=NUMERIC; unknown id=-1,type=NO_WORD_TYPE"
+    },
+    "entry_order": [
+      "If actions[verb].noaction then emit data message and GO_CLEAROBJ before any other checks.",
+      "If part=unknown, resolve object presence in ordered cases below; if verb!=0 then part=transitive.",
+      "If part=intransitive and raw word1 nonempty and verb!=SAY: GO_WORD2. If verb=SAY: obj=KEYS if raw word1 nonempty else NO_OBJECT (sentinel, not possession). If obj=NO_OBJECT or INTRANSITIVE use intransitive table; otherwise fall through to transitive.",
+      "If part=transitive use transitive table; if still unknown emit WHAT_DO(raw word0), GO_CHECKHINT."
+    ],
+    "object_presence": [
+      {
+        "if": "HERE(obj)",
+        "then": "accept"
+      },
+      {
+        "if": "obj=DWARF and atdwrf(loc)>0",
+        "then": "accept"
+      },
+      {
+        "if": "!closed and ((LIQUID()=obj and HERE(BOTTLE)) or LIQLOC(loc)=obj)",
+        "then": "accept"
+      },
+      {
+        "if": "obj=OIL and HERE(URN) and URN.prop != URN_EMPTY",
+        "then": "obj=URN; accept"
+      },
+      {
+        "if": "obj=PLANT and AT(PLANT2) and PLANT2.prop != PLANT_THIRSTY",
+        "then": "obj=PLANT2; accept"
+      },
+      {
+        "if": "obj=KNIFE and knfloc=loc",
+        "then": "knfloc=-1; KNIVES_VANISH; GO_CLEAROBJ"
+      },
+      {
+        "if": "obj=ROD and HERE(ROD2)",
+        "then": "obj=ROD2; accept"
+      },
+      {
+        "if": "verb FIND or INVENTORY, and word1.id EMPTY or NOT_FOUND",
+        "then": "accept"
+      },
+      {
+        "if": "otherwise",
+        "then": "NO_SEE(raw word0); GO_CLEAROBJ"
+      }
+    ],
+    "intransitive": {
+      "CARRY": "vcarry(INTRANSITIVE)",
+      "DROP": "GO_UNKNOWN",
+      "SAY": "GO_UNKNOWN",
+      "UNLOCK": "lock(INTRANSITIVE)",
+      "NOTHING": "OK_MAN; GO_CLEAROBJ",
+      "LOCK": "lock(INTRANSITIVE)",
+      "LIGHT": "light(INTRANSITIVE)",
+      "EXTINGUISH": "extinguish(INTRANSITIVE)",
+      "WAVE": "GO_UNKNOWN",
+      "TAME": "GO_UNKNOWN",
+      "GO": "default message; GO_CLEAROBJ",
+      "ATTACK": "attack with obj=INTRANSITIVE",
+      "POUR": "pour(INTRANSITIVE)",
+      "EAT": "eat(INTRANSITIVE)",
+      "DRINK": "drink(INTRANSITIVE)",
+      "RUB": "GO_UNKNOWN",
+      "THROW": "GO_UNKNOWN",
+      "QUIT": "quit",
+      "FIND": "GO_UNKNOWN",
+      "INVENTORY": "inven",
+      "FEED": "GO_UNKNOWN",
+      "FILL": "fill(INTRANSITIVE)",
+      "BLAST": "blast; GO_CLEAROBJ unless terminated",
+      "SCORE": "score(scoregame); GO_CLEAROBJ",
+      "FEE": "bigwords(word0.id)",
+      "FIE": "bigwords(word0.id)",
+      "FOE": "bigwords(word0.id)",
+      "FOO": "bigwords(word0.id)",
+      "FUM": "bigwords(word0.id)",
+      "BRIEF": "brief",
+      "READ": "read with obj=INTRANSITIVE",
+      "BREAK": "GO_UNKNOWN",
+      "WAKE": "GO_UNKNOWN",
+      "SAVE": "suspend",
+      "RESUME": "resume",
+      "FLY": "fly(INTRANSITIVE)",
+      "LISTEN": "listen",
+      "PART": "reservoir",
+      "SEED": "NUMERIC_REQUIRED; GO_TOP",
+      "WASTE": "NUMERIC_REQUIRED; GO_TOP"
+    },
+    "transitive": {
+      "CARRY": "vcarry(obj)",
+      "DROP": "discard(obj)",
+      "SAY": "say(command)",
+      "UNLOCK": "lock(obj)",
+      "NOTHING": "OK_MAN; GO_CLEAROBJ",
+      "LOCK": "lock(obj)",
+      "LIGHT": "light(obj)",
+      "EXTINGUISH": "extinguish(obj)",
+      "WAVE": "wave(obj)",
+      "TAME": "default message; GO_CLEAROBJ",
+      "GO": "default message; GO_CLEAROBJ",
+      "ATTACK": "attack(command)",
+      "POUR": "pour(obj)",
+      "EAT": "eat(obj)",
+      "DRINK": "drink(obj)",
+      "RUB": "rub(obj)",
+      "THROW": "throwit(command)",
+      "QUIT": "default message; GO_CLEAROBJ",
+      "FIND": "find(obj)",
+      "INVENTORY": "find(obj)",
+      "FEED": "feed(obj)",
+      "FILL": "fill(obj)",
+      "BLAST": "blast; GO_CLEAROBJ unless terminated",
+      "SCORE": "default message; GO_CLEAROBJ",
+      "FEE": "default message; GO_CLEAROBJ",
+      "FIE": "default message; GO_CLEAROBJ",
+      "FOE": "default message; GO_CLEAROBJ",
+      "FOO": "default message; GO_CLEAROBJ",
+      "FUM": "default message; GO_CLEAROBJ",
+      "BRIEF": "default message; GO_CLEAROBJ",
+      "READ": "read(command)",
+      "BREAK": "vbreak(obj)",
+      "WAKE": "wake(obj)",
+      "SAVE": "default message; GO_CLEAROBJ",
+      "RESUME": "default message; GO_CLEAROBJ",
+      "FLY": "fly(obj)",
+      "LISTEN": "default message; GO_CLEAROBJ",
+      "PART": "reservoir",
+      "SEED": "seed(raw word1)",
+      "WASTE": "waste(integer raw word1)"
+    },
+    "unknown_unhandled": "Source BUG is an execution fault, not an invitation to adjudicate inventively."
+  }
+}

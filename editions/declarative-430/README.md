@@ -1,0 +1,43 @@
+# Declarative 430-point edition — source-parity admission plan
+
+2026-12-10. This replaces the direction of PR #3, not the preserved 2.1 historical experiment. The C executable and its YAML/generator/test fixtures are developer ground truth only. Runtime must be JSON-only for an LLM, analogous to AIMythos. Do not load source code, regression commands, or answer keys during play.
+
+## Intended game, minus terminal UX
+
+Preserve all substantive 1.22 gameplay: ordered travel, special travel, object states and custody, limits, interactions, actors, randomness, event cadence, discovery, scoring, penalties, death/reincarnation, closure and endgame. Natural-language mapping and a free-form creative GM replace terminal command editing, terse outputs and display conventions; not player consent or game mechanics. A source command (including SCORE, INVENTORY, LOOK and failed recognized inputs where the source counts them) retains its source turn cost. Extra chat clarification without submitting a source command is separate. Native saves charge 5 points; ordinary transparent host durability/checkpointing is not a player-requested suspend and must not enable free rerolls or rollback. Pin source mode (normal, not oldstyle), initialization and RNG. Treat developer seed/waste as fixture controls, not ordinary player affordances.
+
+## Ordered gates
+
+1. Extract ordered vocabulary, complete world records and initial state from the archive. Include state labels, location flags, hint references, dual-placement/fixed status, object presentation order and symbolic IDs. Preserve source data rather than inventing paths. The extractor in this directory is a first tranche, not a playable complete game.
+2. Translate source control flow into declarative game and action rules. Every executable semantic branch must be represented by ordered conditions and effects or an explicit UX-only omission. Include the special travel fallback rule (after initial motion match, a failed condition skips equivalent adjacent rows; the next distinct entry is tried even if its verb differs), dwarf/pirate cadence, dynamic room and object changes, exact LCG consumption, score modes, timers and pending yes/no questions. Preserve source quirks unless a declared adaptation is independently tested.
+3. Produce five JSON sections (game outlay, state system, action system, scenario outlay, initial state) and a generated chat Markdown containing only those sections. Add a rule coverage ledger with source function, rule ID, boundary cases, fixture and grade. Block launch if a semantic rule is missing or source data digest mismatches. Keep source and native reference out of GM launch context.
+4. Run differential source-command replay with state/outcome comparison per boundary, not just final score. Start with focused fixtures for movement, inventory, hints, death and random hazards; require all supported mechanics and full win430 (430/430 in 349 turns with fixture seed/commands). Record first divergence and distinguish state, resolution, rendering and parser errors. Native-only transcript pass is not LLM-only parity. Test both short independent runs and fresh-context recovery. No claim of complete qualification until evidence.
+5. Compare literal vs creative presentation of identical authoritative observations. Then test free-form gameplay, full vs scoped GM knowledge, and 24 meaningful decisions with a Vanilla GM, without DXD, AGE GM guidance, Fear! or Sarna Len. Preserve player agency, source puzzles and material outcomes. No compelled menu, prose length, drama or solution. Allow compatible nonmaterial detail; retain source clues. Closed-world fidelity is not proof of general narrative creativity.
+
+## State and access
+
+Use logical revisioned JSON snapshots, append-only receipts and a private pending interaction field first. Store/retrieve via trusted host if available; no SQL exposed in default GM packet. A host may validate shape, revision, references, invariants, and atomic commit; it may not secretly adjudicate with C. Pure-chat state is a weaker, unenforced treatment. Consider SQLite only if transactional durability, indexed retrieval or fresh-context recovery has a demonstrated need. Keep identical semantic payload when testing storage. No raw database/schema or unused RNG/candidate future outcomes in creative prompts; supply all relevant world facts, threats, opportunities, earned discoveries and committed consequences. Full GM-authorized semantic exposure is a comparison arm, not an instruction to reveal secrets to the player. Genuine role separation requires separate model contexts and host-enforced permissions; prompt-only masking is not security.
+
+## Current status
+
+World/initial-state extraction and core rules first tranche; action and control-flow translation still requires review, differential testing and completion. No playable parity bundle admitted. No C/Python code is required in the eventual gameplay configuration; extraction/validation tools are developer-only.
+
+## First-tranche verification
+
+The supplied archive digest is 4a6e99ee53041b61509312b2a9fa7d4fc96c4dec19b5f8c993ec75ead26f9d4d. Run (developer only, Python 3 with PyYAML):
+
+    python extract_configuration.py /path/to/advent-1.22.tar.gz ./generated
+
+A local extraction using the committed extractor text succeeded: parsed JSON round-tripped to the exact parsed YAML structure, including ordered arrays; 185 location records, 623 travel rows, 70 object records including sentinel (69 initialized objects), 20 treasures, 6 actors, 62 placed primary/fixed object copies. Every initial placed copy's room membership was checked against initialized positions, with no duplicate or omitted copies. These checks are not a differential comparison against the C struct, object description order, gameplay branches or model behavior. The three checked-in draft rule JSON files and two generated JSON files are the proposed configuration, not a launch bundle. No chat-bundle generator or play admission until remaining semantic coverage and qualification gates pass.
+
+## Source phase and state-oracle increment
+
+- Game outlay now includes P01–P09, the source command state machine and pending answer contract; action system includes ordered vocabulary, object availability exceptions, verb routing and exact carry/drop/light/extinguish branch transcriptions. No source code runs in the intended LLM gameplay treatment.
+- Developer-only state oracle:
+
+      python extract_configuration.py /path/to/advent-1.22.tar.gz ./generated
+      python state_oracle.py /path/to/advent-1.22.tar.gz ./generated ./oracle-evidence
+
+  Use a new output directory. Requires Python 3, PyYAML and POSIX C compiler. The oracle compiles a disposable copy with deterministic seed and I/O/trace instrumentation, captures source logical state at input/confirmation boundaries and termination, compares initial state and the full supplied winning transcript. Never upload oracle output or fixture commands to a gameplay GM/player. Internal continuation locals and individual random draw records are not yet captured; boundary RNG state is captured.
+- [Qualification record](qualification-first-increment.json): no initial-state differences on compared scalars, ordered object lists, object states, dwarves, hints and RNG; 353 native boundary records, 349 final turns, 430 points, identical supplied transcript. The additional manual forecast probe matches 15/15 boundaries on seven selected state fields. This is not a full declarative replay, nor independent LLM qualification.
+- Next: finish exact source branch/message/phase transcriptions for A03 and A05–A12; review special travel and actor/hint algorithms against traces; capture pending continuation and draw-order evidence; then differential LLM gameplay. Keep the launch gate closed.

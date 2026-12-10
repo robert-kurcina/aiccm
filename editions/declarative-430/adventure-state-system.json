@@ -1,0 +1,48 @@
+{
+  "edition": "Open Adventure 1.22",
+  "qualification": "draft_not_admitted",
+  "source": "advent.h:game_t; misc.c; init.c",
+  "fields": "Initial state contains all logical gameplay fields. Preserve pending command/answer phase and source draw history in receipts; do not serialize raw C pointers. Location and object IDs retain source order.",
+  "relations": {
+    "carried": "place=-1",
+    "nowhere": "place=0",
+    "fixed": "fixed=-1 immovable; 0 free; positive second location",
+    "at": "primary or fixed equals current loc",
+    "here": "at or carried",
+    "dark": "not LIT and (lamp dark or not HERE(LAMP))",
+    "liquid": "BOTTLE state selects WATER/OIL/none; location flags FLUID/OILY select liquid",
+    "forced": "first travel motion HERE and long description exists",
+    "outside": "ABOVE or FOREST",
+    "deep": "DEEP flag",
+    "property": "-1 notfound; 0 found; <-1 stashed; stash(p)=-1-p; source state_equals accepts p or stash(p)"
+  },
+  "rng": {
+    "algorithm": "randrange(n)=floor(n*x/1048576), then x=(1093*x+221587) mod 1048576 using old x",
+    "seed": "Normalize modulo 1048576; draw 5 times range26 to make uppercase magic word, replace second char with apostrophe.",
+    "percent": "randrange(100)<p; preserve order and short-circuit; no guessed numbers or rerolls."
+  },
+  "operations": {
+    "carry": "If primary already carried no-op; else set place=-1, increment holdng unless BIRD; remove copy from former room order. Fixed copy removal does not change holdng.",
+    "drop": "Primary carried decrements holdng except BIRD; set primary/fixed position; prepend copy to destination order unless nowhere/carried.",
+    "move": "Remove existing placed copy then drop; respect carry/drop bookkeeping.",
+    "juggle": "Move both copies to own positions, changing display order.",
+    "put": "Move primary then stash property.",
+    "destroy": "Move primary to nowhere; fixed side changes only where explicitly required.",
+    "state_change": "Set property and emit matching change message."
+  },
+  "transaction": {
+    "intent": "one submitted action/answer; pin source revision and expected state revision",
+    "receipt": [
+      "intent",
+      "normalized_command",
+      "pre_revision",
+      "rule_ids",
+      "ordered_draws",
+      "state_delta",
+      "observation",
+      "post_revision"
+    ],
+    "failure": "Stop on unsupported branch or inconsistency; retry without duplicate mutation or random draw; do not improvise a missing mechanic.",
+    "visibility": "Player gets earned observation only. Adjudicator gets applicable rules/world state. Creative GM gets sufficient semantic facts and bounded retrieval. Raw storage is irrelevant to creative authority."
+  }
+}
