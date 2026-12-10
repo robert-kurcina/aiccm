@@ -115,10 +115,45 @@
         "LOCK"
       ],
       "source": "lock; chain",
-      "ordered_cases": [
-        "Infer CLAM, OYSTER, DOOR, GRATE, CHAIN in source order with last present winning. Keys required for chain/grate. Grate during closing refuses and starts panic; otherwise set open/closed.",
-        "Chain unlock: untamed bear blocks, already heap refuses, otherwise heap/free, bear contented/free unless dead. Lock requires heap and original chain site, drops carried chain and fixes it. Clam opening requires not carried and carried trident; replace clam with oyster, pearl in culdesac. Oyster similar without pearl. Door message based on rust; cage no lock; keys refusal."
-      ]
+      "ordered_rules": [
+        {
+          "if": "obj=INTRANSITIVE",
+          "then": "Sequentially override target if HERE(CLAM), HERE(OYSTER), AT(DOOR), AT(GRATE), HERE(CHAIN), respectively. If none, NOTHING_LOCKED; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CHAIN or GRATE, !HERE(KEYS)",
+          "then": "NO_KEYS; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CHAIN, verb!=LOCK",
+          "then": "If bear UNTAMED_BEAR, BEAR_BLOCKS; return GO_CLEAROBJ. If chain CHAIN_HEAP, ALREADY_UNLOCKED; GO_CLEAROBJ. Otherwise chain.prop=CHAIN_HEAP, chain.fixed=IS_FREE; if bear not BEAR_DEAD set CONTENTED_BEAR. Set bear.fixed=IS_FIXED if BEAR_DEAD else IS_FREE. CHAIN_UNLOCKED; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CHAIN, verb=LOCK",
+          "then": "If chain not CHAIN_HEAP, ALREADY_LOCKED; else if loc!=original chain placement, NO_LOCKSITE; else set chain.prop=CHAIN_FIXED, drop if carried, set fixed=IS_FIXED, CHAIN_LOCKED. GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=GRATE",
+          "then": "If closng, EXIT_CLOSED; if !panic set clock2=PANICTIME; set panic=true. Otherwise state_change(GRATE, GRATE_CLOSED if LOCK else GRATE_OPEN). GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CLAM or OYSTER",
+          "then": "If LOCK, HUH_MAN; else if carried, DROP_CLAM or DROP_OYSTER; else if !TOTING(TRIDENT), CLAM_OPENER or OYSTER_OPENER; else for CLAM destroy it, drop OYSTER here, drop PEARL at LOC_CULDESAC, PEARL_FALLS; for OYSTER emit OYSTER_OPENS. GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=DOOR",
+          "then": "OK_MAN if DOOR_UNRUSTED else RUSTY_DOOR; GO_CLEAROBJ."
+        },
+        {
+          "if": "obj=CAGE or KEYS",
+          "then": "NO_LOCK for cage, CANNOT_UNLOCK for keys; GO_CLEAROBJ."
+        },
+        {
+          "if": "otherwise",
+          "then": "Verb default; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A04",
@@ -174,10 +209,61 @@
         "THROW"
       ],
       "source": "attack; throwit",
-      "ordered_cases": [
-        "Infer one hostile target (dwarf/snake/live dragon/troll/ogre/untamed bear) else low priority bird/vend/clam when allowed; ambiguous asks. Bird killed unless closed; vending state toggles; bear response by state. Attack live dragon asks bare-hands consent; yes kills dragon, frees rug, moves dragon/rug and objects from original dragon locations to LOC_SECRET5, adds blood, moves player there; no return GO_MOVE. Ogre attack with dwarf present destroys ogre and sends local dwarves to LOC_LONGWEST, unseen. Other attacks source refusals; attack closed dwarf wakes them.",
-        "Throw requires carried object. Treasure at troll pays toll and is lost, troll replaced. Food at bear delegates FEED. Nonaxe delegates DROP. Axe with dwarf draws randrange(7)<dflag dodge else remove first local dwarf and increment dkill; drop axe then GO_MOVE. Without dwarf: dragon/troll/ogre deflect, untamed bear fixes axe lost; otherwise infer attack excluding bird/vend."
-      ]
+      "ordered_rules": [
+        {
+          "if": "ATTACK and obj=INTRANSITIVE",
+          "then": "Count each eligible hostile in order: atdwrf(loc)>0, HERE(SNAKE), AT(DRAGON) and DRAGON_BARS, AT(TROLL), AT(OGRE), HERE(BEAR) and UNTAMED_BEAR. Last eligible target assigned. Only if no hostile, count HERE(BIRD) and verb!=THROW, HERE(VEND) and verb!=THROW, HERE(CLAM) or HERE(OYSTER) (target CLAM). If >=2 matches GO_UNKNOWN; zero leaves INTRANSITIVE. Continue attack."
+        },
+        {
+          "if": "ATTACK BIRD",
+          "then": "If closed UNHAPPY_BIRD else DESTROY(BIRD), BIRD_DEAD. GO_CLEAROBJ."
+        },
+        {
+          "if": "ATTACK VEND",
+          "then": "state_change(VEND,VEND_UNBLOCKS if VEND_BLOCKS else VEND_BLOCKS); GO_CLEAROBJ."
+        },
+        {
+          "if": "ATTACK BEAR",
+          "then": "UNTAMED_BEAR: BEAR_HANDS; SITTING_BEAR or CONTENTED_BEAR: BEAR_CONFUSED; BEAR_DEAD: ALREADY_DEAD. GO_CLEAROBJ."
+        },
+        {
+          "if": "ATTACK live DRAGON",
+          "then": "BARE_HANDS_QUERY; pending silent_yes_or_no. No: NASTY_DRAGON; GO_MOVE. Yes: state_change(DRAGON,DRAGON_DEAD), RUG.prop=RUG_FLOOR; move(DRAGON+NOBJECTS,IS_FIXED), move(RUG+NOBJECTS,IS_FREE), move(DRAGON,LOC_SECRET5), move(RUG,LOC_SECRET5), drop(BLOOD,LOC_SECRET5); iterate object IDs 1..NOBJECTS-1 and move each whose primary place equals original DRAGON plac or fixd to LOC_SECRET5; loc=LOC_SECRET5; GO_MOVE."
+        },
+        {
+          "if": "ATTACK OGRE",
+          "then": "OGRE_DODGE; if atdwrf(loc)=0 GO_CLEAROBJ. Else KNIFE_THROWN; DESTROY(OGRE); loop dwarves 1..PIRATE-1, for each loc=current loc increment count, set loc=LOC_LONGWEST, seen=false (oldloc unchanged); OGRE_PANIC1 if count>1 else OGRE_PANIC2; GO_CLEAROBJ."
+        },
+        {
+          "if": "ATTACK other",
+          "then": "INTRANSITIVE: NO_TARGET; CLAM/OYSTER: SHELL_IMPERVIOUS; SNAKE: SNAKE_WARNING; DWARF: if closed GO_DWARFWAKE else BARE_HANDS_QUERY with no actual answer requested; DRAGON: ALREADY_DEAD; TROLL: ROCKY_TROLL; default verb message. GO_CLEAROBJ."
+        },
+        {
+          "if": "THROW and !TOTING(obj)",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "THROW treasure and AT(TROLL)",
+          "then": "drop(obj,LOC_NOWHERE); move(TROLL,LOC_NOWHERE); move(TROLL+NOBJECTS,IS_FREE); drop(TROLL2,original TROLL plac), drop(TROLL2+NOBJECTS,original TROLL fixd); juggle(CHASM); TROLL_SATISFIED; GO_CLEAROBJ."
+        },
+        {
+          "if": "THROW FOOD and HERE(BEAR)",
+          "then": "Delegate feed with verb still THROW, target BEAR."
+        },
+        {
+          "if": "THROW non-AXE",
+          "then": "Delegate discard with original verb THROW."
+        },
+        {
+          "if": "THROW AXE and atdwrf(loc)<=0",
+          "then": "If AT live DRAGON, throw_support(DRAGON_SCALES); else AT(TROLL), throw_support(TROLL_RETURNS); else AT(OGRE), throw_support(OGRE_DODGE); else HERE untamed BEAR, drop AXE here, AXE.fixed=IS_FIXED, juggle(BEAR), state_change(AXE,AXE_LOST), GO_CLEAROBJ; otherwise delegate attack with verb THROW, target INTRANSITIVE."
+        },
+        {
+          "if": "THROW AXE and atdwrf(loc)>0",
+          "then": "Draw randrange(NDWARVES+1) (7). If draw<dflag, throw_support(DWARF_DODGES). Else i=atdwrf(loc) (source returns first matching actor index); dwarves[i].seen=false, loc=LOC_NOWHERE, ++dkill; throw_support(DWARF_SMOKE if dkill=1 else KILLED_DWARF). throw_support emits message, drops AXE here, returns GO_MOVE."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A06",
@@ -187,9 +273,45 @@
         "DRINK"
       ],
       "source": "feed; eat; drink",
-      "ordered_cases": [
-        "Feed snake consumes nearby bird unless closed; feed dwarf if food present increases dflag by 2; untamed bear with food consumes food, frees axe and becomes sitting bear. Other feed responses per target. EAT food destroys food, other targets source refusals. DRINK blood destroys blood, dragon bloodless, blooded=true; water in local bottle empties it; otherwise source stream/default handling."
-      ]
+      "ordered_rules": [
+        {
+          "if": "FEED",
+          "then": "BIRD: BIRD_PINING; DRAGON: RIDICULOUS_ATTEMPT if not DRAGON_BARS else NOTHING_EDIBLE; SNAKE: if !closed and HERE(BIRD), DESTROY(BIRD), BIRD_DEVOURED else NOTHING_EDIBLE; TROLL: TROLL_VICES; DWARF: if HERE(FOOD), dflag+=2, REALLY_MAD else verb default (food not consumed); BEAR: dead RIDICULOUS_ATTEMPT, untamed with food DESTROY(FOOD), AXE.fixed=IS_FREE, AXE.prop=AXE_HERE, state_change(BEAR,SITTING_BEAR), untamed without food NOTHING_EDIBLE, otherwise verb default; OGRE: OGRE_FULL if HERE(FOOD) else verb default; other AM_GAME. GO_CLEAROBJ."
+        },
+        {
+          "if": "EAT INTRANSITIVE",
+          "then": "If !HERE(FOOD), GO_UNKNOWN; otherwise fall through to FOOD."
+        },
+        {
+          "if": "EAT FOOD",
+          "then": "DESTROY(FOOD); THANKS_DELICIOUS; GO_CLEAROBJ."
+        },
+        {
+          "if": "EAT other",
+          "then": "BIRD,SNAKE,CLAM,OYSTER,DWARF,DRAGON,TROLL,BEAR,OGRE: LOST_APPETITE; otherwise verb default. GO_CLEAROBJ."
+        },
+        {
+          "if": "DRINK INTRANSITIVE and LIQLOC(loc)!=WATER and (LIQUID()!=WATER or !HERE(BOTTLE))",
+          "then": "GO_UNKNOWN."
+        },
+        {
+          "if": "DRINK BLOOD",
+          "then": "DESTROY(BLOOD); state_change(DRAGON,DRAGON_BLOODLESS); blooded=true; GO_CLEAROBJ."
+        },
+        {
+          "if": "DRINK target neither INTRANSITIVE nor WATER",
+          "then": "RIDICULOUS_ATTEMPT; GO_CLEAROBJ."
+        },
+        {
+          "if": "DRINK and LIQUID()=WATER and HERE(BOTTLE)",
+          "then": "WATER.place=LOC_NOWHERE directly; state_change(BOTTLE,EMPTY_BOTTLE); GO_CLEAROBJ."
+        },
+        {
+          "if": "other DRINK",
+          "then": "Verb default (stream response); GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A07",
@@ -198,9 +320,65 @@
         "POUR"
       ],
       "source": "fill; pour",
-      "ordered_cases": [
-        "Fill carried vase at liquid shatters/fixes/drops. Fill empty urn from local bottle: water empties bottle without filling urn; oil sets urn dark, empties bottle. Fill bottle requires empty bottle, available local liquid and no interfering filled urn; carried bottle liquid carried. Pour requires carried liquid; bottle/implicit selects contents; empty urn delegates FILL; otherwise empty bottle and remove liquid. Door oil unrusts/water rusts; plant water cycles 3 properties and mirrors PLANT2 then GO_MOVE; oil leaves shake; otherwise ground wet."
-      ]
+      "ordered_rules": [
+        {
+          "if": "FILL VASE",
+          "then": "If LIQLOC(loc)=NO_OBJECT, FILL_INVALID; else if !TOTING(VASE), ARENT_CARRYING; else SHATTER_VASE, VASE.prop=VASE_BROKEN, fixed=IS_FIXED, drop here. GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL URN",
+          "then": "If not URN_EMPTY, FULL_URN; else if !HERE(BOTTLE), FILL_INVALID; else let k=LIQUID(): WATER sets bottle empty, WATER_URN; OIL sets URN_DARK and bottle empty, OIL_URN; other FILL_INVALID and return. For WATER/OIL set k.place=LOC_NOWHERE directly. GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL target neither INTRANSITIVE nor BOTTLE",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL INTRANSITIVE and !HERE(BOTTLE)",
+          "then": "GO_UNKNOWN."
+        },
+        {
+          "if": "FILL and HERE(URN) and URN not empty",
+          "then": "URN_NOPOUR; GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL and LIQUID()!=NO_OBJECT",
+          "then": "BOTTLE_FULL; GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL and LIQLOC(loc)=NO_OBJECT",
+          "then": "NO_LIQUID; GO_CLEAROBJ."
+        },
+        {
+          "if": "FILL fallthrough",
+          "then": "state_change(BOTTLE,OIL_BOTTLE if LIQLOC=OIL else WATER_BOTTLE); if TOTING(BOTTLE), LIQUID().place=CARRIED directly. GO_CLEAROBJ."
+        },
+        {
+          "if": "POUR BOTTLE or INTRANSITIVE",
+          "then": "obj=LIQUID(); continue."
+        },
+        {
+          "if": "POUR NO_OBJECT",
+          "then": "GO_UNKNOWN."
+        },
+        {
+          "if": "POUR !TOTING(obj)",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "POUR obj neither WATER nor OIL",
+          "then": "CANT_POUR; GO_CLEAROBJ."
+        },
+        {
+          "if": "POUR and HERE(URN) and URN_EMPTY",
+          "then": "Delegate fill(verb,URN), preserving POUR."
+        },
+        {
+          "if": "POUR fallthrough",
+          "then": "BOTTLE.prop=EMPTY_BOTTLE; obj.place=LOC_NOWHERE directly. If neither AT(PLANT) nor AT(DOOR), GROUND_WET; GO_CLEAROBJ. If AT(DOOR) (priority), state_change(DOOR,DOOR_UNRUSTED if OIL else DOOR_RUSTED); GO_CLEAROBJ. Otherwise WATER: state_change(PLANT,(prop+1) mod 3), PLANT2.prop=PLANT.prop, GO_MOVE; OIL: SHAKING_LEAVES, GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A08",
@@ -210,9 +388,53 @@
         "FLY"
       ],
       "source": "wave; rub; fly",
-      "ordered_cases": [
-        "WAVE carried ROD only with bird or nonclosing fissure. Uncaged bird at original steps plus unseen jade reveals jade, decreases tally; closed bird interaction wakes dwarves; otherwise fissure bridge toggled if valid. RUB lit urn destroys it, places amber found-in-rock and cavity, decrements tally. FLY hovering rug at CLIFF/LEDGE moves to other and shifts history; else refusal."
-      ]
+      "ordered_rules": [
+        {
+          "if": "WAVE and (obj!=ROD or !TOTING(obj) or (!HERE(BIRD) and (closng or !AT(FISSURE))))",
+          "then": "Emit ARENT_CARRYING if !TOTING(obj) and (obj!=ROD or !TOTING(ROD2)); otherwise verb default. GO_CLEAROBJ."
+        },
+        {
+          "if": "WAVE and BIRD.prop=BIRD_UNCAGED and loc=STEPS.place and OBJECT_IS_NOTFOUND(JADE)",
+          "then": "drop(JADE,loc); OBJECT_SET_FOUND(JADE); --tally; NECKLACE_FLY; GO_CLEAROBJ."
+        },
+        {
+          "if": "WAVE and closed",
+          "then": "CAGE_FLY if bird caged else FREE_FLY; GO_DWARFWAKE."
+        },
+        {
+          "if": "WAVE and (closng or !AT(FISSURE))",
+          "then": "CAGE_FLY if bird caged else FREE_FLY; GO_CLEAROBJ."
+        },
+        {
+          "if": "other WAVE",
+          "then": "If HERE(BIRD), emit CAGE_FLY if caged else FREE_FLY. state_change(FISSURE,UNBRIDGED if BRIDGED else BRIDGED); GO_CLEAROBJ."
+        },
+        {
+          "if": "RUB URN and URN_LIT",
+          "then": "DESTROY(URN); drop(AMBER,loc); AMBER.prop=AMBER_IN_ROCK; --tally; drop(CAVITY,loc); URN_GENIES; GO_CLEAROBJ."
+        },
+        {
+          "if": "other RUB",
+          "then": "PECULIAR_NOTHING if obj!=LAMP else verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "FLY INTRANSITIVE",
+          "then": "If !HERE(RUG), FLAP_ARMS; GO_CLEAROBJ. If rug not RUG_HOVER, RUG_NOTHING2; GO_CLEAROBJ. Else obj=RUG; continue."
+        },
+        {
+          "if": "FLY other than RUG",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "FLY RUG not RUG_HOVER",
+          "then": "RUG_NOTHING1; GO_CLEAROBJ."
+        },
+        {
+          "if": "FLY RUG hovering",
+          "then": "If loc=LOC_CLIFF, oldlc2=oldloc, oldloc=loc, newloc=LOC_LEDGE, RUG_GOES. Else if LOC_LEDGE, same history changes, newloc=LOC_CLIFF, RUG_RETURNS. Else NOTHING_HAPPENS (source unreachable comment). GO_TERMINATE (outer MOVE, not game over)."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A09",
@@ -226,9 +448,45 @@
         "PART"
       ],
       "source": "say; bigwords; reservoir",
-      "ordered_cases": [
-        "SAY XYZZY/PLUGH/PLOVER dispatch motion; SAY recognized magic action dispatch. FEE FIE FOE FOO exact consecutive sequence (foobar sign changes per input); wrong resets, FUM not success. Successful FOO returns eggs to original giant room, special troll recovery if eggs/troll nowhere/unpaid. PART generated word toggles reservoir if at either side or bottom; at bottom set newloc nowhere with death pending."
-      ]
+      "ordered_rules": [
+        {
+          "if": "SAY with word1 MOTION in XYZZY,PLUGH,PLOVER",
+          "then": "GO_WORD2 (do not add a turn)."
+        },
+        {
+          "if": "SAY with word1 ACTION PART",
+          "then": "Delegate reservoir."
+        },
+        {
+          "if": "SAY with word1 ACTION FEE,FIE,FOE,FOO,FUM",
+          "then": "Delegate bigwords(word1.id)."
+        },
+        {
+          "if": "other SAY",
+          "then": "OKEY_DOKEY with raw word1; GO_CLEAROBJ."
+        },
+        {
+          "if": "bigwords; abs(foobar)=WORD_EMPTY and id=FIE,FOE,FOO,FUM",
+          "then": "NOTHING_HAPPENS; GO_CLEAROBJ."
+        },
+        {
+          "if": "bigwords; (abs(foobar),id)=(WORD_EMPTY,FEE),(FEE,FIE),(FIE,FOE),(FOE,FOO)",
+          "then": "Set foobar=id. If id!=FOO, OK_MAN; GO_CLEAROBJ. Else set foobar=WORD_EMPTY. If EGGS.place=original EGGS plac or (TOTING(EGGS) and loc=original EGGS plac), NOTHING_HAPPENS; GO_CLEAROBJ. Otherwise if EGGS.place=LOC_NOWHERE and TROLL.place=LOC_NOWHERE and TROLL.prop=TROLL_UNPAID, set TROLL.prop=TROLL_PAIDONCE. Emit EGGS look state EGGS_VANISHED if HERE(EGGS), else EGGS_HERE if loc=original EGGS plac, else EGGS_DONE. move(EGGS,original EGGS plac); GO_CLEAROBJ."
+        },
+        {
+          "if": "other bigwords",
+          "then": "START_OVER if seenbigwords or oldstyle, else WELL_POINTLESS. Set foobar=WORD_EMPTY; GO_CLEAROBJ."
+        },
+        {
+          "if": "PART / reservoir and !AT(RESER) and loc!=LOC_RESBOTTOM",
+          "then": "NOTHING_HAPPENS; GO_CLEAROBJ."
+        },
+        {
+          "if": "other reservoir",
+          "then": "state_change(RESER,WATERS_UNPARTED if WATERS_PARTED else WATERS_PARTED). If AT(RESER), GO_CLEAROBJ; otherwise oldlc2=loc, newloc=LOC_NOWHERE, NOT_BRIGHT, GO_TERMINATE (outer MOVE then death)."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A10",
@@ -241,12 +499,60 @@
         "SCORE"
       ],
       "source": "read; listen; find; inven; brief; score",
-      "ordered_cases": [
-        "READ infer one local nonstashed readable object if lit; oyster special when carried and closed, consent for 10-point clue; otherwise source state-specific text. LISTEN location sound then eligible object sounds in ID order, bird sound offset by blooded, generated word interpolation and source terminal bird destruction. FIND only local/carry/liquid/dwarf, closed cave nearby response, no omniscience. INVENTORY no object lists carried except bear special, object uses FIND. BRIEF changes abbnum/detail; SCORE scoregame."
-      ],
       "inventory_detail": {
         "order": "Loop object IDs 1..NOBJECTS-1 excluding BEAR and noncarried. Before first carried object emit NOW_HOLDING, then touch text for each. If bear carried emit TAME_BEAR; if no ordinary carried objects emit NO_CARRY even if bear present. GO_CLEAROBJ. With an object route to FIND via dispatch."
-      }
+      },
+      "ordered_rules": [
+        {
+          "if": "READ INTRANSITIVE",
+          "then": "Scan object IDs 1..NOBJECTS-1 for HERE and texts[0]!=null and not stashed. If not exactly one eligible or IS_DARK_HERE, GO_UNKNOWN; else obj=sole eligible; continue."
+        },
+        {
+          "if": "READ and IS_DARK_HERE",
+          "then": "NO_SEE(raw word0); GO_CLEAROBJ."
+        },
+        {
+          "if": "READ OYSTER",
+          "then": "If !TOTING(OYSTER) or !closed, DONT_UNDERSTAND. Else if !clshnt, ask CLUE_QUERY; yes emits WAYOUT_CLUE and sets clshnt=true (10-point score deduction), no emits OK_MAN and sets false. Else pspeak(OYSTER,hear,true,1). GO_CLEAROBJ."
+        },
+        {
+          "if": "other READ",
+          "then": "If texts[0] null or OBJECT_IS_NOTFOUND(obj), verb default; else pspeak(obj,study,true,prop). GO_CLEAROBJ."
+        },
+        {
+          "if": "LISTEN",
+          "then": "soundlatch=false. If locations[loc].sound!=SILENT emit that sound, then NO_MESSAGE if not loud; latch=true. In object ID order skip !HERE or sounds[0] null or stashed or notfound. mi=prop; for BIRD add 3*blooded. Emit pspeak(i,hear,true,mi,zzword), then NO_MESSAGE; if BIRD and mi=BIRD_ENDSTATE destroy bird; latch=true. If no latch, ALL_SILENT. GO_CLEAROBJ."
+        },
+        {
+          "if": "FIND or object INVENTORY; TOTING(obj)",
+          "then": "ALREADY_CARRYING; GO_CLEAROBJ."
+        },
+        {
+          "if": "FIND or object INVENTORY; closed",
+          "then": "NEEDED_NEARBY; GO_CLEAROBJ."
+        },
+        {
+          "if": "FIND or object INVENTORY; AT(obj) or (LIQUID()=obj and AT(BOTTLE)) or obj=LIQLOC(loc) or (obj=DWARF and atdwrf(loc)>0)",
+          "then": "YOU_HAVEIT; GO_CLEAROBJ."
+        },
+        {
+          "if": "other FIND or object INVENTORY",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "INVENTORY intransitive",
+          "then": "Use inventory_detail below."
+        },
+        {
+          "if": "BRIEF",
+          "then": "abbnum=10000; detail=3; BRIEF_CONFIRM; GO_CLEAROBJ."
+        },
+        {
+          "if": "SCORE",
+          "then": "score(scoregame); GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A11",
@@ -257,9 +563,41 @@
         "QUIT"
       ],
       "source": "vbreak; wake; blast; quit",
-      "ordered_cases": [
-        "BREAK closed mirror wakes dwarves, vase whole broken fixed and dropped if carried. WAKE closed dwarf terminates with dwarf wake. BLAST only closed with ROD2 not notfound; HERE rod2 gives splatter, else NE defeat, else victory; endgame termination. QUIT requires confirmation, quitgame scoring."
-      ]
+      "ordered_rules": [
+        {
+          "if": "BREAK MIRROR",
+          "then": "If closed, state_change(MIRROR,MIRROR_BROKEN); GO_DWARFWAKE. Otherwise TOO_FAR; GO_CLEAROBJ."
+        },
+        {
+          "if": "BREAK VASE and VASE_WHOLE",
+          "then": "If TOTING(VASE), drop here first. state_change(VASE,VASE_BROKEN); VASE.fixed=IS_FIXED; GO_CLEAROBJ."
+        },
+        {
+          "if": "other BREAK",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "WAKE DWARF and closed",
+          "then": "PROD_DWARF; GO_DWARFWAKE."
+        },
+        {
+          "if": "other WAKE",
+          "then": "Verb default; GO_CLEAROBJ."
+        },
+        {
+          "if": "BLAST and (OBJECT_IS_NOTFOUND(ROD2) or !closed)",
+          "then": "REQUIRES_DYNAMITE; GO_CLEAROBJ."
+        },
+        {
+          "if": "other BLAST",
+          "then": "If HERE(ROD2), bonus=splatter, SPLATTER_MESSAGE; else if loc=LOC_NE, bonus=defeat, DEFEAT_MESSAGE; else bonus=victory, VICTORY_MESSAGE. terminate(endgame)."
+        },
+        {
+          "if": "QUIT",
+          "then": "yes_or_no(REALLY_QUIT,OK_MAN,OK_MAN); if yes terminate(quitgame), else GO_CLEAROBJ. No source turn for answer."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     },
     {
       "id": "A12",
@@ -273,15 +611,44 @@
         "GO"
       ],
       "source": "saveresume.c; actions.c:action, seed, waste",
-      "ordered_cases": [
-        "SAVE/RESUME semantic policy from game outlay; fixture SEED reseeds and decrements turns; WASTE reduces lamp limit; NOTHING acknowledges; TAME/GO use source defaults. Preserve source transitive/intransitive dispatch and data-defined noaction responses."
-      ]
+      "ordered_rules": [
+        {
+          "if": "SAVE normal mode",
+          "then": "SUSPEND_WARNING; ask THIS_ACCEPTABLE, reply OK_MAN either way. No: GO_CLEAROBJ. Yes: saved+=5 immediately; request snapshot identifier (adaptation of filename), retry failed selection; blank/cancel GO_TOP with charge retained. Successful snapshot stores complete game state, emits RESUME_HELP and suspends session (source exits success). No scoregame/quitgame termination."
+        },
+        {
+          "if": "RESUME normal mode",
+          "then": "If loc!=LOC_START or LOC_START.abbrev!=1, RESUME_ABANDON; ask THIS_ACCEPTABLE, reply OK_MAN either way; no GO_CLEAROBJ. Otherwise/request accepted: select saved snapshot (adaptation of filename), retry missing, blank/cancel GO_TOP. Verify source edition and valid state before replacing game wholesale; then GO_TOP. Preserve restored counters, RNG, object lists and saved penalty. Host automatic recovery is not RESUME and does not charge points or allow rollback."
+        },
+        {
+          "if": "SEED numeric fixture control",
+          "then": "Parse signed int32, emit verb default with seed; set_seed(seed) including source zzword draws; --turns; GO_TOP. Non-numeric: NUMERIC_REQUIRED; GO_TOP."
+        },
+        {
+          "if": "WASTE numeric fixture control",
+          "then": "limit -= parsed integer; emit verb default with limit; GO_TOP. Non-numeric: NUMERIC_REQUIRED; GO_TOP."
+        },
+        {
+          "if": "NOTHING",
+          "then": "OK_MAN; GO_CLEAROBJ."
+        },
+        {
+          "if": "TAME intransitive",
+          "then": "GO_UNKNOWN."
+        },
+        {
+          "if": "TAME transitive or GO",
+          "then": "Verb default; GO_CLEAROBJ."
+        }
+      ],
+      "fidelity": "Source branch transcription; independent replay qualification pending."
     }
   ],
   "known_gaps": [
-    "Outer action dispatch and source branch transcriptions for A01 carry, A02 drop and A04 light/extinguish are explicit. A03 and A05–A12 still need equivalent exact branch/message/phase review; no action family has independent replay qualification.",
-    "Dwarf/pirate and hint algorithms remain outstanding in game outlay.",
-    "No LLM-only differential test has been run. Do not launch this draft."
+    "All 12 action families now have ordered branch transcriptions; exact source helper semantics, native message interpolation, command phases, and branch-by-branch differential LLM replay remain to be qualified.",
+    "Dwarf/pirate and hint algorithms are drafted in game outlay, but require review and qualification.",
+    "Logical save/resume snapshot UX is an explicit adaptation, not native file-format parity.",
+    "No independent LLM-only differential test has been run. Do not launch this draft."
   ],
   "command_dispatch": {
     "source": "actions.c:action; misc.c:get_vocab_metadata",
