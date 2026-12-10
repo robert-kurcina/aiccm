@@ -80,13 +80,39 @@
         "Add (3-numdie)*10; 4 only endgame (not scoregame/quitgame); 25 if dflag nonzero; 25 if closng; if closed add bonus none=10,splatter=25,defeat=30,victory=45; add 1 if MAGAZINE at LOC_WITTSEND; add 2.",
         "Subtract used hint penalties, 5 if novice, 10 if clshnt, trnluz and saved. Max 430. No automatic victory on treasure collection; final mode and class from source thresholds."
       ]
+    },
+    {
+      "id": "G08",
+      "source": "main.c:dwarfmove",
+      "steps": [
+        "If loc nowhere, forced, or newloc NOARRR, return alive without actor update. If dflag=0 and deep set 1; return. If dflag=1: return unless deep and not (PCT(95) and (!NOBACK or PCT(85))); on activation dflag=2; twice select dwarf 1+randrange(5), then if PCT(50) set that dwarf loc=0; for dwarves 1..5 at player loc move to LOC_NUGGET, set oldloc=loc; emit DWARF_RAN, drop axe here; return.",
+        "For dflag>=2 reset dtotal, attack count, hit count. Iterate actors 1..6 in order; skip loc0. From actor's current ordered expanded travel entries, select goto destinations that are deep, not actor oldloc, not immediately duplicate previous accepted destination, not current loc, not forced, not nodwarves; pirate excludes NOARRR; source candidate cap 19. Ignore travel conditions for wandering other than nodwarves. If no candidates use oldloc as sole fallback. Draw 1+randrange(candidate_count) even with one candidate. Preserve source mutation of newloc during scanning. Set actor oldloc=current, loc=selected; seen=(previous seen and player deep) or actor loc/oldloc equals player loc. If seen set actor loc=player loc; pirate invokes G09 and skips attacks.",
+        "Each seen ordinary dwarf increments dtotal; if oldloc=loc then attack++, set knfloc=player loc if >=0 and draw randrange(1000)<95*(dflag-2) to count hit. Emit dwarf count if nonzero. If attacks, change dflag 2->3 after all draws and emit attack/hit messages. Any hit sets oldlc2=player loc and causes death."
+      ]
+    },
+    {
+      "id": "G09",
+      "source": "main.c:spotted_by_pirate",
+      "steps": [
+        "Pirate ignores player at chest loc or if chest already discovered. Count treasures carried or here; exclude PYRAMID at original pyramid or emerald rooms. Any carried eligible treasure triggers robbery and chest relocation. If tally=1, no eligible nearby treasures, chest nowhere and bright lamp here, force spotted/chest relocation.",
+        "Relocate CHEST to chloc and MESSAG to chloc2 before theft, pirate loc/oldloc=chloc, seen=false. Otherwise if pirate moved draw PCT(20) for rustling. If robbery, for eligible treasures in source ID order, carry local free treasures then drop all carried eligible treasures at chloc. Never fabricate theft or reveal hidden location to player."
+      ]
+    },
+    {
+      "id": "G10",
+      "source": "main.c:checkhints",
+      "steps": [
+        "Only enter if current condition bitmask >= conds. Iterate hints in source order, skip used. If no hint bit, lc=-1; increment lc. If lc below configured turns, continue. Apply eligibility below, preserving early return and reset distinctions.",
+        "CAVE: grate closed and keys not here else reset and return. BIRD: bird at current, rod carried, oldobj=BIRD else return without reset. SNAKE: snake here and bird not here else reset and return. MAZE: current, oldloc, oldlc2 object lists empty and holdng>1 else reset and return. DARK: emerald discovered and pyramid not found else reset and return. WITT: unconditional. CLIFF/URN: dflag=0 else reset and return. WOODS: all three object lists empty else return without reset. OGRE: if atdwrf<0 reset and return; if ogre here and atdwrf=0 eligible, else return. JADE: tally=1 and jade stashed/notfound else reset and return.",
+        "Eligible: reset lc=0. Ask hint question; no returns. Yes reveals price and asks acceptance; if yes mark used, reveal hint, increase limit by 30*penalty if limit>30. Neither answer increments source turns. Keep pending prompt across context changes."
+      ]
     }
   ],
   "unqualified": [
     "Exact command-phase table and parser preprocessing",
-    "Full dwarf/pirate and hint state machines",
     "Exact closure/endgame stash behavior",
     "Action branch effects and output order",
-    "Differential replay and fresh-context test"
+    "Differential replay and fresh-context test",
+    "Dwarf/pirate and hint translations drafted but require exact source-order candidate, early-return and boundary replay review"
   ]
 }
