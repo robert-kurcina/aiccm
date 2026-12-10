@@ -1,0 +1,40 @@
+{
+  "edition": "Open Adventure 1.22",
+  "status": "experimental_only",
+  "artifact": "AICCM-430-RESEARCH.md",
+  "bundle_git_blob": "28df0fc6b4bbc7feb65a964cb559148cfc5e9d82",
+  "rule_source_commit": "128bfe9bfbcdc7c2e0e66d74274c72babd8f17a2",
+  "rule_source_blobs": {
+    "adventure-game-outlay.json": "b396854ffd6c203b25f5078986237ecf767ab31c",
+    "adventure-state-system.json": "ab033e094e6e8d5d8e57ec46800c6bb3924b6253",
+    "adventure-action-system.json": "a5f03e77d83e0b91075a56cff463583efd448298"
+  },
+  "build_script_git_blob": "081aba2db0ff4d4d771d8be561b8fef5369569fb",
+  "source_archive_sha256": "4a6e99ee53041b61509312b2a9fa7d4fc96c4dec19b5f8c993ec75ead26f9d4d",
+  "source_yaml_sha256": "afed0e32bde4559f48af8a72c0d6fe27b09a81e3d6877f4613e0b5f4cd3b49b1",
+  "data_compact_json_git_blobs": {
+    "adventure-scenario-outlay.json": "a4b975b0d75fe613e44a80c4b4551735f35988f1",
+    "adventure-initial-state.json": "57ff9d9c8e650f29b21f6fdbbdef8ef850c95014"
+  },
+  "extract_script_git_blob": "779dca06cd44bee7bbbcb9c553634a8e2e16a840",
+  "derive_tables_script_git_blob": "152405573cf47035d7940ecb4c47f6bebaefced6",
+  "initial_seed": 1977,
+  "initial_revision": 0,
+  "section_count": 5,
+  "travel_records": 878,
+  "location_indices": 185,
+  "location_condition_masks": 185,
+  "initial_treasure_tally": 20,
+  "checks": {
+    "fresh_pinned_source_extraction": true,
+    "derived_table_check": true,
+    "source_rule_objects_equal": true,
+    "compact_data_blob_hashes_equal": true,
+    "published_bundle_readback_equal": true,
+    "exact_section_order_and_no_extra_content_except_notice": true
+  },
+  "qualification_limits": [
+    "Assembly verified via exact local source extraction and connector-side serialization and readback; complete Python build_research_bundle.py --check has not been run locally with all pinned rule files present.",
+    "Independent LLM adjudication, full gameplay parity, fresh-context recovery and experiential advantage remain unqualified. Prior pilot was same-context."
+  ]
+}
