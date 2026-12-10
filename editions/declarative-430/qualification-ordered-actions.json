@@ -1,0 +1,236 @@
+{
+  "scope": "Developer-only oracle instrumentation integrity and manual selected-field forecast. Not LLM-only full replay or gameplay admission.",
+  "native": {
+    "fixtures": {
+      "win430": [
+        731,
+        2,
+        353,
+        350
+      ],
+      "barehands": [
+        20,
+        2,
+        57,
+        51
+      ],
+      "lockchain": [
+        537,
+        2,
+        333,
+        329
+      ],
+      "oilplant": [
+        454,
+        2,
+        192,
+        189
+      ],
+      "urntest": [
+        728,
+        2,
+        363,
+        360
+      ],
+      "fillfail": [
+        5,
+        1,
+        13,
+        11
+      ],
+      "bigfail": [
+        576,
+        2,
+        308,
+        304
+      ],
+      "reincarnate": [
+        11,
+        2,
+        23,
+        20
+      ],
+      "hint_grate": [
+        10,
+        2,
+        16,
+        12
+      ],
+      "eggs_done": [
+        660,
+        2,
+        195,
+        192
+      ],
+      "vending": [
+        24,
+        2,
+        60,
+        58
+      ]
+    },
+    "columns": [
+      "draws",
+      "seeds",
+      "state_boundaries",
+      "command_cursors"
+    ],
+    "all_transcripts_and_boundary_states_equal_to_base_oracle": true,
+    "total_draws": 3756,
+    "total_boundaries": 1913,
+    "total_cursors": 1876,
+    "seed_events": 21,
+    "qualification": "Every recorded draw and boundary RNG value checked by declared arithmetic; no claim about independent choice of draw sites by LLM."
+  },
+  "liquid_forecast": {
+    "commands": [
+      "n",
+      "in",
+      "take bottle",
+      "fill bottle",
+      "drink water",
+      "drink",
+      "fill bottle",
+      "drop water",
+      "take bottle",
+      "pour water",
+      "fill bottle",
+      "eat food",
+      "quit",
+      "y"
+    ],
+    "columns": [
+      "turns",
+      "bottle_place",
+      "bottle_prop",
+      "water_place",
+      "holdng",
+      "food_place"
+    ],
+    "expected_and_observed": [
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        1,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        2,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        3,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        4,
+        -1,
+        1,
+        0,
+        1,
+        3
+      ],
+      [
+        5,
+        -1,
+        1,
+        0,
+        1,
+        3
+      ],
+      [
+        6,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        7,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        8,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        9,
+        -1,
+        1,
+        0,
+        1,
+        3
+      ],
+      [
+        10,
+        -1,
+        0,
+        -1,
+        1,
+        3
+      ],
+      [
+        11,
+        -1,
+        0,
+        -1,
+        1,
+        0
+      ],
+      [
+        12,
+        -1,
+        0,
+        -1,
+        1,
+        0
+      ],
+      [
+        12,
+        -1,
+        0,
+        -1,
+        1,
+        0
+      ]
+    ],
+    "boundary_matches": 15,
+    "property_matches": 90,
+    "scope": "Manual same-context forecast recorded before executing fresh command sequence; observed source state matched every selected field. Not a full-state or independent model trial."
+  }
+}
