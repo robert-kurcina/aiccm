@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parent
 RULES=('adventure-game-outlay.json','adventure-state-system.json','adventure-action-system.json')
 DATA=('adventure-scenario-outlay.json','adventure-initial-state.json')
 EDITION='Open Adventure 1.22'
+SOURCE_NOTICE = "Source-data notice: The world data is derived from Open Adventure 1.22, copyright (C) Eric S. Raymond <esr@thyrsus.com>, SPDX-License-Identifier: BSD-2-Clause. Adventure originated with Will Crowther and Don Woods. This notice concerns the derived source data and does not grant additional rights in unrelated material.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n"
 
 def build(archive, seed):
     if not -(2**31)<=seed<2**31: raise ValueError('seed must be int32')
@@ -37,7 +38,7 @@ def build(archive, seed):
         'state':'Retain complete private logical state, phase and pending continuation. For controlled research, produce state receipts separately from player-facing prose when the facilitator requests them; ordinary player input receives earned observations only.',
         'scope':'This bundle is not approved for parity release. An experimental run must be explicitly requested.'}
     tick=chr(96)*4
-    return '# AICCM — Open Adventure 1.22 — EXPERIMENTAL ONLY\n\n'+''.join(
+    return '# AICCM — Open Adventure 1.22 — EXPERIMENTAL ONLY\n\n'+SOURCE_NOTICE+''.join(
         '## '+name+'\n\n'+tick+'json\n'+json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n'+tick+'\n\n'
         for name,value in sections.items())
 
