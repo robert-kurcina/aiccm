@@ -1,0 +1,170 @@
+{
+  "edition": "Open Adventure 1.22",
+  "qualification": "draft_not_admitted",
+  "source": "actions.c; main.c:preprocess_command; misc.c:get_vocab_metadata",
+  "dispatch": {
+    "precedence": "Motion then object then action (PART placeholder excluded), actual generated magic word, numeric, unknown. Source noaction entries emit data message. Source command phases and exact ambiguity/target selection must be reviewed before admission.",
+    "presence": "Transitive object normally HERE; exceptions dwarf present, liquid source or local bottle, oil in urn, grown PLANT2, knife disappearance, ROD2 alias and FIND/INVENTORY. Preserve source command preprocessing (object-verb reorder, ENTER WATER, GRATE routes, WATER/OIL PLANT/DOOR, CAGE BIRD) and phase-specific cost.",
+    "default": "Use data-defined default message where source does; unsupported or incomplete translation is a qualification failure, not license to invent."
+  },
+  "rules": [
+    {
+      "id": "A01",
+      "verbs": [
+        "CARRY"
+      ],
+      "source": "vcarry",
+      "ordered_cases": [
+        "Infer only single object in local list without dwarf. Already carried refusal. MESSAG destroyed. Fixed objects refuse with source-specific message. WATER/OIL require bottle, may delegate to FILL or take bottle.",
+        "Limit holdng>=7 refuses. Bird uncaged requires carried cage, no carried rod; forest uncaged bird destroyed; stashed/caged case separate. Caged bird and cage co-carried. Carry primary, liquid follows bottle. Gemstone removed from cavity becomes found, cavity empty."
+      ]
+    },
+    {
+      "id": "A02",
+      "verbs": [
+        "DROP"
+      ],
+      "source": "discard",
+      "ordered_cases": [
+        "ROD aliases carried ROD2 if necessary. Must carry target.",
+        "Gem at empty cavity fits; cavity full, gemstone in cavity; emerald/ruby can raise/lower rug and modify fixed endpoint. Coins at vending machine consumed, battery dispensed. Liquids map to bottle; dropping bottle removes liquid placement.",
+        "Bear at troll drives troll away and replaces with TROLL2. Vase except original pillow location: survives if pillow present, otherwise dropped/broken fixed. Cage drops caged bird. Bird at living dragon burnt; bird at snake drives it off (closed cave wakes dwarves); set uncaged or forest uncaged. Other ordinary drops."
+      ]
+    },
+    {
+      "id": "A03",
+      "verbs": [
+        "UNLOCK",
+        "LOCK"
+      ],
+      "source": "lock; chain",
+      "ordered_cases": [
+        "Infer CLAM, OYSTER, DOOR, GRATE, CHAIN in source order with last present winning. Keys required for chain/grate. Grate during closing refuses and starts panic; otherwise set open/closed.",
+        "Chain unlock: untamed bear blocks, already heap refuses, otherwise heap/free, bear contented/free unless dead. Lock requires heap and original chain site, drops carried chain and fixes it. Clam opening requires not carried and carried trident; replace clam with oyster, pearl in culdesac. Oyster similar without pearl. Door message based on rust; cage no lock; keys refusal."
+      ]
+    },
+    {
+      "id": "A04",
+      "verbs": [
+        "LIGHT",
+        "EXTINGUISH"
+      ],
+      "source": "light; extinguish",
+      "ordered_cases": [
+        "LIGHT infer exactly one eligible lamp/urn; extinguish prefers lit urn over lamp if both. Lamp cannot light if limit<0; otherwise bright; when previously dark return GO_TOP. Extinguish lamp to dark and warn if dark. Urn empty cannot be lit; dark/oily urn lit, extinguish to dark if not empty. Dragon/volcano refuse."
+      ]
+    },
+    {
+      "id": "A05",
+      "verbs": [
+        "ATTACK",
+        "THROW"
+      ],
+      "source": "attack; throwit",
+      "ordered_cases": [
+        "Infer one hostile target (dwarf/snake/live dragon/troll/ogre/untamed bear) else low priority bird/vend/clam when allowed; ambiguous asks. Bird killed unless closed; vending state toggles; bear response by state. Attack live dragon asks bare-hands consent; yes kills dragon, frees rug, moves dragon/rug and objects from original dragon locations to LOC_SECRET5, adds blood, moves player there; no return GO_MOVE. Ogre attack with dwarf present destroys ogre and sends local dwarves to LOC_LONGWEST, unseen. Other attacks source refusals; attack closed dwarf wakes them.",
+        "Throw requires carried object. Treasure at troll pays toll and is lost, troll replaced. Food at bear delegates FEED. Nonaxe delegates DROP. Axe with dwarf draws randrange(7)<dflag dodge else remove first local dwarf and increment dkill; drop axe then GO_MOVE. Without dwarf: dragon/troll/ogre deflect, untamed bear fixes axe lost; otherwise infer attack excluding bird/vend."
+      ]
+    },
+    {
+      "id": "A06",
+      "verbs": [
+        "FEED",
+        "EAT",
+        "DRINK"
+      ],
+      "source": "feed; eat; drink",
+      "ordered_cases": [
+        "Feed snake consumes nearby bird unless closed; feed dwarf if food present increases dflag by 2; untamed bear with food consumes food, frees axe and becomes sitting bear. Other feed responses per target. EAT food destroys food, other targets source refusals. DRINK blood destroys blood, dragon bloodless, blooded=true; water in local bottle empties it; otherwise source stream/default handling."
+      ]
+    },
+    {
+      "id": "A07",
+      "verbs": [
+        "FILL",
+        "POUR"
+      ],
+      "source": "fill; pour",
+      "ordered_cases": [
+        "Fill carried vase at liquid shatters/fixes/drops. Fill empty urn from local bottle: water empties bottle without filling urn; oil sets urn dark, empties bottle. Fill bottle requires empty bottle, available local liquid and no interfering filled urn; carried bottle liquid carried. Pour requires carried liquid; bottle/implicit selects contents; empty urn delegates FILL; otherwise empty bottle and remove liquid. Door oil unrusts/water rusts; plant water cycles 3 properties and mirrors PLANT2 then GO_MOVE; oil leaves shake; otherwise ground wet."
+      ]
+    },
+    {
+      "id": "A08",
+      "verbs": [
+        "WAVE",
+        "RUB",
+        "FLY"
+      ],
+      "source": "wave; rub; fly",
+      "ordered_cases": [
+        "WAVE carried ROD only with bird or nonclosing fissure. Uncaged bird at original steps plus unseen jade reveals jade, decreases tally; closed bird interaction wakes dwarves; otherwise fissure bridge toggled if valid. RUB lit urn destroys it, places amber found-in-rock and cavity, decrements tally. FLY hovering rug at CLIFF/LEDGE moves to other and shifts history; else refusal."
+      ]
+    },
+    {
+      "id": "A09",
+      "verbs": [
+        "SAY",
+        "FEE",
+        "FIE",
+        "FOE",
+        "FOO",
+        "FUM",
+        "PART"
+      ],
+      "source": "say; bigwords; reservoir",
+      "ordered_cases": [
+        "SAY XYZZY/PLUGH/PLOVER dispatch motion; SAY recognized magic action dispatch. FEE FIE FOE FOO exact consecutive sequence (foobar sign changes per input); wrong resets, FUM not success. Successful FOO returns eggs to original giant room, special troll recovery if eggs/troll nowhere/unpaid. PART generated word toggles reservoir if at either side or bottom; at bottom set newloc nowhere with death pending."
+      ]
+    },
+    {
+      "id": "A10",
+      "verbs": [
+        "READ",
+        "LISTEN",
+        "FIND",
+        "INVENTORY",
+        "BRIEF",
+        "SCORE"
+      ],
+      "source": "read; listen; find; inven; brief; score",
+      "ordered_cases": [
+        "READ infer one local nonstashed readable object if lit; oyster special when carried and closed, consent for 10-point clue; otherwise source state-specific text. LISTEN location sound then eligible object sounds in ID order, bird sound offset by blooded, generated word interpolation and source terminal bird destruction. FIND only local/carry/liquid/dwarf, closed cave nearby response, no omniscience. INVENTORY no object lists carried except bear special, object uses FIND. BRIEF changes abbnum/detail; SCORE scoregame."
+      ]
+    },
+    {
+      "id": "A11",
+      "verbs": [
+        "BREAK",
+        "WAKE",
+        "BLAST",
+        "QUIT"
+      ],
+      "source": "vbreak; wake; blast; quit",
+      "ordered_cases": [
+        "BREAK closed mirror wakes dwarves, vase whole broken fixed and dropped if carried. WAKE closed dwarf terminates with dwarf wake. BLAST only closed with ROD2 not notfound; HERE rod2 gives splatter, else NE defeat, else victory; endgame termination. QUIT requires confirmation, quitgame scoring."
+      ]
+    },
+    {
+      "id": "A12",
+      "verbs": [
+        "SAVE",
+        "RESUME",
+        "SEED",
+        "WASTE",
+        "NOTHING",
+        "TAME",
+        "GO"
+      ],
+      "source": "saveresume.c; actions.c:action, seed, waste",
+      "ordered_cases": [
+        "SAVE/RESUME semantic policy from game outlay; fixture SEED reseeds and decrements turns; WASTE reduces lamp limit; NOTHING acknowledges; TAME/GO use source defaults. Preserve source transitive/intransitive dispatch and data-defined noaction responses."
+      ]
+    }
+  ],
+  "known_gaps": [
+    "Exact per-branch messages, phase returns, action target inference and unusual state cases require branch-by-branch verification.",
+    "Dwarf/pirate and hint algorithms remain outstanding in game outlay.",
+    "No LLM-only differential test has been run. Do not launch this draft."
+  ]
+}
