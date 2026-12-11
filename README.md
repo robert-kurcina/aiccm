@@ -1,6 +1,10 @@
 # AICCM — Colossal Cave Adventure
 
-**In development:** [Declarative 430-point edition](editions/declarative-430/README.md). This is the source-parity path for an LLM as game engine; not a C runtime wrapper. The draft is not yet admitted for play. The remainder describes preserved AICCM 2.1.
+**Active product development:** [AICCM Modern — independent Web application roadmap](PLAN.md). A standalone illustrated interactive-fiction game with selectable 100-point and qualified 430-point configurations, deterministic execution, local ONNX-assisted parsing, persistent state, layered illustrations and progressive SVG exploration maps. No mandatory LLM inference or AGE runtime dependency. Implementation has not begun.
+
+**Preserved research:** [Declarative 430-point edition](editions/declarative-430/README.md) documents the experimental LLM-as-engine source-parity path; its launch gate remains unqualified. The remainder of this README describes preserved AICCM 2.1 chat play and its existing executable reference. Neither historical configuration is superseded as evidence.
+
+AICCM development belongs exclusively to this repository. [age-simwar-runner](https://github.com/robert-kurcina/age-simwar-runner) retains AGE experiments and prior AICCM findings as reference for future AGE development; possible UX/design exchange is deferred and does not imply integration.
 
 A chat-playable, source-derived adventure for ChatGPT, Qwen and other LLMs. The configuration reconstructs the March 31, 1977 Adventure source. AICCM 2.1 adds an explicit five-treasure, 100-point completion objective; this is not the later historical 350- or 430-point edition.
 
