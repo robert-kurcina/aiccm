@@ -1,6 +1,6 @@
 # AICCM experimental launch and role isolation
 
-Use only [AICCM-430-RESEARCH.md](AICCM-430-RESEARCH.md), the five-section declarative bundle, and its [manifest](research-bundle-manifest.json) for the launch pin. Do not load this repository wholesale: the research directory contains spoilers, prior transcripts, oracle output and fixture evidence. The configuration contains hidden world data and must be read by the adjudicator, not the player.
+Use only [AICCM-430-RESEARCH.md](AICCM-430-RESEARCH.md), the five-section declarative bundle, and its [manifest](research-bundle-manifest.json) for the launch pin. Do not load this repository wholesale: the `_research/` directory contains spoilers, prior transcripts, oracle output and fixture evidence. The configuration contains hidden world data and must be read by the adjudicator, not the player.
 
 ## Personal play — creative realization
 
